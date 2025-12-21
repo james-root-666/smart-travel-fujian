@@ -7,7 +7,9 @@ import com.example.smarttrave.util.JwtUtil;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,11 +20,35 @@ import java.util.Map;
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class AssistantController {
-    
+
     private final AssistantService assistantService;
     private final AuthService authService;
     private final JwtUtil jwtUtil;
-    
+
+    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> chatStream(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody ChatRequest request) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return Flux.just("error:未授权，请先登录");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtUtil.validateToken(token)) {
+            return Flux.just("error:Token无效或已过期");
+        }
+
+        String username = jwtUtil.getUsernameFromToken(token);
+        var user = authService.getUserByUsername(username);
+
+        if (user == null) {
+            return Flux.just("error:用户不存在");
+        }
+
+        return assistantService.chatStream(user.getId(), request.getMessage())
+                .onErrorResume(e -> Flux.just("error:" + e.getMessage()));
+    }
+
     @PostMapping("/chat")
     public ResponseEntity<Map<String, Object>> chat(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -33,25 +59,25 @@ public class AssistantController {
                 response.put("error", "未授权，请先登录");
                 return ResponseEntity.status(401).body(response);
             }
-            
+
             String token = authHeader.substring(7);
             if (!jwtUtil.validateToken(token)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("error", "Token无效或已过期");
                 return ResponseEntity.status(401).body(response);
             }
-            
+
             String username = jwtUtil.getUsernameFromToken(token);
             var user = authService.getUserByUsername(username);
-            
+
             if (user == null) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("error", "用户不存在");
                 return ResponseEntity.status(404).body(response);
             }
-            
+
             ChatMessage chatMessage = assistantService.chat(user.getId(), request.getMessage());
-            
+
             Map<String, Object> response = new HashMap<>();
             response.put("response", chatMessage.getResponse());
             return ResponseEntity.ok(response);
@@ -62,7 +88,7 @@ public class AssistantController {
             return ResponseEntity.status(500).body(response);
         }
     }
-    
+
     @GetMapping("/history")
     public ResponseEntity<?> getHistory(
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -72,23 +98,23 @@ public class AssistantController {
                 response.put("error", "未授权，请先登录");
                 return ResponseEntity.status(401).body(response);
             }
-            
+
             String token = authHeader.substring(7);
             if (!jwtUtil.validateToken(token)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("error", "Token无效或已过期");
                 return ResponseEntity.status(401).body(response);
             }
-            
+
             String username = jwtUtil.getUsernameFromToken(token);
             var user = authService.getUserByUsername(username);
-            
+
             if (user == null) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("error", "用户不存在");
                 return ResponseEntity.status(404).body(response);
             }
-            
+
             List<ChatMessage> history = assistantService.getChatHistory(user.getId());
             return ResponseEntity.ok(history);
         } catch (Exception e) {
@@ -98,10 +124,9 @@ public class AssistantController {
             return ResponseEntity.status(500).body(response);
         }
     }
-    
+
     @Data
     static class ChatRequest {
         private String message;
     }
 }
-

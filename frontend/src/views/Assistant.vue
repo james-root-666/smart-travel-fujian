@@ -24,7 +24,13 @@
                 <span v-else>🤖</span>
               </div>
               <div class="message-content">
-                <div class="message-text">{{ msg.content }}</div>
+                <div class="message-text">
+                  <template v-if="msg.content">{{ msg.content }}</template>
+                  <div v-else-if="msg.type === 'assistant' && loading" class="thinking-dots">
+                    <span>.</span><span>.</span><span>.</span>
+                    <span class="thinking-text">思考中</span>
+                  </div>
+                </div>
                 <div class="message-time">{{ formatTime(msg.time) }}</div>
               </div>
             </div>
@@ -112,27 +118,38 @@ const sendMessage = async () => {
     time: new Date()
   }
   messages.value.push(userMessage)
+  
   const question = inputMessage.value
   inputMessage.value = ''
   loading.value = true
+
+  // 先添加一个空的 AI 消息，用于后面填充流式内容
+  const assistantMessage = {
+    type: 'assistant',
+    content: '',
+    time: new Date()
+  }
+  messages.value.push(assistantMessage)
 
   await nextTick()
   scrollToBottom()
 
   try {
-    const response = await travelService.askAssistant(question)
-    messages.value.push({
-      type: 'assistant',
-      content: response.response || '抱歉，我暂时无法回答这个问题。',
-      time: new Date()
+    await travelService.askAssistantStream(question, (chunk) => {
+      assistantMessage.content += chunk
+      nextTick(() => {
+        scrollToBottom()
+      })
     })
+    
+    if (!assistantMessage.content) {
+      assistantMessage.content = '抱歉，我暂时无法回答这个问题。'
+    }
   } catch (error) {
     ElMessage.error('发送失败，请稍后重试')
-    messages.value.push({
-      type: 'assistant',
-      content: '抱歉，服务暂时不可用，请稍后再试。',
-      time: new Date()
-    })
+    if (!assistantMessage.content) {
+      assistantMessage.content = '抱歉，服务暂时不可用，请稍后再试。'
+    }
   } finally {
     loading.value = false
     await nextTick()
@@ -319,6 +336,41 @@ onMounted(() => {
 .message-time {
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.5);
+}
+
+/* 思考中动画 */
+.thinking-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #a0aec0;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.thinking-dots span {
+  animation: thinking 1.4s infinite both;
+}
+
+.thinking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.thinking-text {
+  font-size: 0.9rem;
+  margin-left: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: normal;
+}
+
+@keyframes thinking {
+  0% { opacity: 0.2; transform: translateY(0); }
+  20% { opacity: 1; transform: translateY(-5px); }
+  100% { opacity: 0.2; transform: translateY(0); }
 }
 
 .chat-input {

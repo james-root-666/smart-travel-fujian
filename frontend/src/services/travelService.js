@@ -43,6 +43,44 @@ export const travelService = {
     return response.data
   },
 
+  // 智能助手流式问答
+  async askAssistantStream(message, onChunk) {
+    const token = localStorage.getItem('token')
+    const response = await fetch('/api/assistant/chat/stream', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ message })
+    })
+
+    if (!response.ok) {
+      throw new Error('网络请求错误')
+    }
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      const chunk = decoder.decode(value)
+      // 处理 SSE 数据格式 (data: content\n\n)
+      const lines = chunk.split('\n')
+      for (const line of lines) {
+        if (line.startsWith('data:')) {
+          const content = line.replace('data:', '').trim()
+          if (content.startsWith('error:')) {
+            throw new Error(content.replace('error:', ''))
+          }
+          onChunk(content)
+        }
+      }
+    }
+  },
+
   // 获取聊天历史
   async getChatHistory() {
     const response = await api.get('/assistant/history')

@@ -74,6 +74,7 @@
           :show-close="false"
           :close-on-click-modal="true"
           :close-on-press-escape="true"
+          destroy-on-close
         >
           <div v-if="selectedAttraction" class="detail-content">
             <!-- 顶部装饰线 -->
@@ -97,10 +98,27 @@
 
             <!-- 信息卡片区域 -->
             <div class="detail-info-grid">
+              <!-- 地理位置 (全宽，紧跟在图片下方) -->
+              <div class="info-card info-card-full">
+                <div class="card-header">
+                  <div class="card-icon-wrapper">
+                    <span class="card-icon">�️</span>
+                    <div class="icon-pulse"></div>
+                  </div>
+                  <div class="card-title">地理位置</div>
+                </div>
+                <div class="card-content">
+                  <div id="detailMapContainer" class="detail-map-container"></div>
+                </div>
+                <div class="card-glow"></div>
+                <div class="card-line"></div>
+              </div>
+
+              <!-- 位置信息 -->
               <div class="info-card">
                 <div class="card-header">
                   <div class="card-icon-wrapper">
-                    <span class="card-icon">📍</span>
+                    <span class="card-icon">�</span>
                     <div class="icon-pulse"></div>
                   </div>
                   <div class="card-title">位置信息</div>
@@ -112,6 +130,7 @@
                 <div class="card-line"></div>
               </div>
 
+              <!-- 景点描述 -->
               <div class="info-card">
                 <div class="card-header">
                   <div class="card-icon-wrapper">
@@ -153,7 +172,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch, nextTick } from 'vue'
 import Layout from '../components/Layout.vue'
 import { travelService } from '../services/travelService'
 
@@ -162,6 +181,58 @@ const attractions = ref([])
 const loading = ref(false)
 const detailVisible = ref(false)
 const selectedAttraction = ref(null)
+
+// 地图相关
+const map = ref(null)
+const markerLayer = ref(null)
+
+watch(detailVisible, (val) => {
+  if (val) {
+    nextTick(() => {
+      initMap()
+    })
+  } else {
+    // 弹窗关闭时，销毁地图实例并清空引用
+    if (map.value) {
+      map.value.destroy()
+      map.value = null
+      markerLayer.value = null
+    }
+  }
+})
+
+const initMap = () => {
+  if (typeof TMap === 'undefined') {
+    console.warn('腾讯地图脚本未加载')
+    return
+  }
+  if (!selectedAttraction.value || selectedAttraction.value.latitude === undefined) {
+    console.warn('景点数据中缺少坐标信息')
+    return
+  }
+  
+  const center = new TMap.LatLng(selectedAttraction.value.latitude, selectedAttraction.value.longitude)
+  
+  // 每次打开弹窗都初始化一个新的地图实例
+  map.value = new TMap.Map('detailMapContainer', {
+    center: center,
+    zoom: 16,
+    viewMode: '3D'
+  })
+  
+  markerLayer.value = new TMap.MultiMarker({
+    map: map.value,
+    geometries: [
+      {
+        id: "main",
+        position: center,
+        properties: {
+          title: selectedAttraction.value.name
+        }
+      }
+    ]
+  })
+}
 
 const loadAttractions = async () => {
   loading.value = true
@@ -478,7 +549,7 @@ onMounted(() => {
 .card-image-wrapper {
   position: relative;
   width: 100%;
-  height: 200px;
+  height: 240px;
   overflow: hidden;
 }
 
@@ -867,6 +938,7 @@ onMounted(() => {
 
 .detail-image-wrapper {
   margin-bottom: 2rem;
+  height: 400px;
   border-radius: 20px;
   overflow: hidden;
   position: relative;
@@ -933,7 +1005,8 @@ onMounted(() => {
 
 .detail-image {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
   position: relative;
   z-index: 2;
@@ -1182,6 +1255,15 @@ onMounted(() => {
   width: 100%;
 }
 
+.detail-map-container {
+  width: 100%;
+  height: 350px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(102, 126, 234, 0.4);
+  background: rgba(15, 12, 41, 0.5);
+}
+
 /* 关闭按钮 */
 .dialog-footer {
   padding: 1.5rem 2rem;
@@ -1333,7 +1415,7 @@ onMounted(() => {
     gap: 1rem;
   }
   .card-image-wrapper {
-    height: 180px;
+    height: 200px;
   }
   .tech-dialog :deep(.el-dialog) {
     width: 98% !important;
@@ -1343,6 +1425,7 @@ onMounted(() => {
     padding: 1rem;
   }
   .detail-image-wrapper {
+    height: 250px;
     margin-bottom: 1rem;
   }
   .info-card {
