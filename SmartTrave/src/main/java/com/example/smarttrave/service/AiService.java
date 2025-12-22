@@ -58,7 +58,7 @@ public class AiService {
             // 构建 parameters
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("temperature", 0.7);
-            parameters.put("max_tokens", 2000);
+            parameters.put("max_tokens", 4000);
             requestBody.put("parameters", parameters);
 
             // 发送请求，阿里云 DashScope 使用 Authorization: Bearer <api_key> 或 X-DashScope-API-Key:
@@ -132,7 +132,7 @@ public class AiService {
 
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("temperature", 0.7);
-        parameters.put("max_tokens", 2000);
+        parameters.put("max_tokens", 4000);
         parameters.put("incremental_output", true); // 增量输出
         requestBody.put("parameters", parameters);
 

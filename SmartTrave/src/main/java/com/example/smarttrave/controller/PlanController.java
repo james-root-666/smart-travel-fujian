@@ -3,6 +3,7 @@ package com.example.smarttrave.controller;
 import com.example.smarttrave.entity.TripPlan;
 import com.example.smarttrave.service.AuthService;
 import com.example.smarttrave.service.PlanService;
+import com.example.smarttrave.util.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -22,19 +23,33 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class PlanController {
-    
+
     private final PlanService planService;
     private final AuthService authService;
     private final ObjectMapper objectMapper;
-    
+    private final JwtUtil jwtUtil;
+
     @PostMapping("/trip")
     public ResponseEntity<Map<String, Object>> planTrip(
-            @RequestHeader("Authorization") String token,
+            @RequestHeader("Authorization") String authHeader,
             @RequestBody PlanRequest request) {
         try {
-            String username = extractUsernameFromToken(token);
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                throw new RuntimeException("未授权，请先登录");
+            }
+
+            String token = authHeader.substring(7);
+            if (!jwtUtil.validateToken(token)) {
+                throw new RuntimeException("Token无效或已过期");
+            }
+
+            String username = jwtUtil.getUsernameFromToken(token);
             var user = authService.getUserByUsername(username);
-            
+
+            if (user == null) {
+                throw new RuntimeException("用户不存在");
+            }
+
             // 解析日期
             LocalDate startDate;
             try {
@@ -47,7 +62,7 @@ public class PlanController {
             } catch (Exception e) {
                 startDate = LocalDate.now().plusDays(1);
             }
-            
+
             // 处理偏好
             String preferencesJson;
             String preferencesForAI;
@@ -55,22 +70,22 @@ public class PlanController {
                 List<?> prefsList = (List<?>) request.getPreferences();
                 preferencesJson = objectMapper.writeValueAsString(prefsList);
                 preferencesForAI = prefsList.stream()
-                    .map(Object::toString)
-                    .collect(Collectors.joining(", "));
+                        .map(Object::toString)
+                        .collect(Collectors.joining(", "));
             } else {
                 preferencesJson = "[]";
                 preferencesForAI = "";
             }
-            
+
             TripPlan plan = planService.planTrip(
-                user.getId(),
-                request.getDestination(),
-                startDate,
-                request.getDays(),
-                preferencesJson,
-                preferencesForAI
-            );
-            
+                    user.getId(),
+                    request.getDestination(),
+                    startDate,
+                    request.getDays(),
+                    preferencesJson,
+                    preferencesForAI,
+                    request.getPriceRange());
+
             Map<String, Object> response = new HashMap<>();
             response.put("plan", plan);
             return ResponseEntity.ok(response);
@@ -80,29 +95,42 @@ public class PlanController {
             return ResponseEntity.badRequest().body(response);
         }
     }
-    
+
     @GetMapping("/my-plans")
-    public ResponseEntity<List<TripPlan>> getMyPlans(
-            @RequestHeader("Authorization") String token) {
-        String username = extractUsernameFromToken(token);
-        var user = authService.getUserByUsername(username);
-        List<TripPlan> plans = planService.getUserPlans(user.getId());
-        return ResponseEntity.ok(plans);
-    }
-    
-    private String extractUsernameFromToken(String token) {
-        if (token != null && token.startsWith("Bearer ")) {
-            token = token.substring(7);
+    public ResponseEntity<?> getMyPlans(
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.status(401).body(Map.of("error", "未授权，请先登录"));
+            }
+
+            String token = authHeader.substring(7);
+            if (!jwtUtil.validateToken(token)) {
+                return ResponseEntity.status(401).body(Map.of("error", "Token无效或已过期"));
+            }
+
+            String username = jwtUtil.getUsernameFromToken(token);
+            var user = authService.getUserByUsername(username);
+
+            if (user == null) {
+                return ResponseEntity.status(404).body(Map.of("error", "用户不存在"));
+            }
+
+            List<TripPlan> plans = planService.getUserPlans(user.getId());
+            return ResponseEntity.ok(plans);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
-        return token; // 简化处理，实际应该使用JwtUtil
     }
-    
+
+    // 移除旧的简化方法
+
     @Data
     static class PlanRequest {
         private String destination;
         private String startDate;
         private Integer days;
         private Object preferences;
+        private List<Integer> priceRange;
     }
 }
-

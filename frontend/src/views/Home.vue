@@ -58,7 +58,8 @@
               >
                 <div class="recommendation-card">
                   <div class="recommendation-image">
-                    <div class="image-placeholder">{{ item.icon }}</div>
+                    <img v-if="item.image" :src="item.image" :alt="item.title" class="bg-image" />
+                    <div v-else class="image-placeholder">{{ item.icon }}</div>
                     <div class="image-overlay"></div>
                   </div>
                   <div class="recommendation-content">
@@ -88,7 +89,10 @@
           </div>
           <div class="today-content">
             <div class="today-card">
-              <div class="today-icon">🏔️</div>
+              <div class="today-image-wrapper" v-if="todayRecommendation.image">
+                <img :src="todayRecommendation.image" :alt="todayRecommendation.title" class="today-bg-image" />
+              </div>
+              <div v-else class="today-icon">{{ todayRecommendation.icon || '🏔️' }}</div>
               <div class="today-info">
                 <h3>{{ todayRecommendation.title }}</h3>
                 <p>{{ todayRecommendation.description }}</p>
@@ -178,6 +182,7 @@
 import { ref, computed, onMounted } from 'vue'
 import Layout from '../components/Layout.vue'
 import { useAuthStore } from '../stores/auth'
+import { travelService } from '../services/travelService'
 
 const authStore = useAuthStore()
 
@@ -191,26 +196,7 @@ const stats = ref([
 
 // 热门推荐
 const currentRecommendation = ref(0)
-const hotRecommendations = ref([
-  {
-    icon: '🏔️',
-    title: '武夷山风景区',
-    description: '世界文化与自然双重遗产，以丹霞地貌和茶文化闻名',
-    tags: ['5A景区', '世界遗产', '自然风光']
-  },
-  {
-    icon: '🏛️',
-    title: '鼓浪屿',
-    description: '海上花园，万国建筑博览，音乐之岛',
-    tags: ['5A景区', '世界遗产', '历史文化']
-  },
-  {
-    icon: '🌊',
-    title: '厦门大学',
-    description: '中国最美大学，面朝大海，春暖花开',
-    tags: ['教育', '历史建筑', '网红打卡']
-  }
-])
+const hotRecommendations = ref([])
 
 // 今日推荐
 const todayDate = computed(() => {
@@ -222,17 +208,28 @@ const todayDate = computed(() => {
   return `${month}月${day}日 星期${weekday}`
 })
 
-const todayRecommendation = ref({
-  title: '土楼群',
-  description: '福建土楼是客家文化的象征，独特的圆形建筑风格令人叹为观止',
-  visitors: 8560,
-  rating: 4.8
-})
+const todayRecommendation = ref({})
 
-// 自动轮播
+const fetchRecommendations = async () => {
+  try {
+    const data = await travelService.getRecommendations()
+    if (data) {
+      hotRecommendations.value = data.hot || []
+      todayRecommendation.value = data.today || {}
+    }
+  } catch (error) {
+    console.error('Failed to fetch recommendations', error)
+  }
+}
+
+// 自动轮播与数据加载
 onMounted(() => {
+  fetchRecommendations()
+  
   setInterval(() => {
-    currentRecommendation.value = (currentRecommendation.value + 1) % hotRecommendations.value.length
+    if (hotRecommendations.value.length > 0) {
+      currentRecommendation.value = (currentRecommendation.value + 1) % hotRecommendations.value.length
+    }
   }, 5000)
 })
 </script>
@@ -611,6 +608,20 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+.bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.recommendation-card:hover .bg-image {
+  transform: scale(1.1);
+}
+
 .image-placeholder {
   font-size: 4rem;
   z-index: 1;
@@ -702,6 +713,21 @@ onMounted(() => {
   display: flex;
   gap: 2rem;
   align-items: center;
+}
+
+.today-image-wrapper {
+  width: 200px;
+  height: 140px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.today-bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .today-icon {

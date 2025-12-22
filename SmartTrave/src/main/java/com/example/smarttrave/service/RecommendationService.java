@@ -1,0 +1,45 @@
+package com.example.smarttrave.service;
+
+import com.example.smarttrave.dto.RecommendationDTO;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+
+@Service
+public class RecommendationService {
+
+    public RecommendationDTO getHomeRecommendations() {
+        return RecommendationDTO.builder()
+                .hot(Arrays.asList(
+                        RecommendationDTO.RecommendationItem.builder()
+                                .title("武夷山风景区")
+                                .description("世界文化与自然双重遗产，以丹霞地貌和茶文化闻名")
+                                .image("https://vcg00.cfp.cn/html/images/wechat/wechat1.jpg")
+                                .icon("🏔️")
+                                .tags(Arrays.asList("5A景区", "世界遗产", "自然风光"))
+                                .build(),
+                        RecommendationDTO.RecommendationItem.builder()
+                                .title("鼓浪屿")
+                                .description("海上花园，万国建筑博览，音乐之岛")
+                                .image("https://youimg1.c-ctrip.com/target/0105u1200087cqv2aD4F0_D_10000_1200.jpg?proc=autoorient")
+                                .icon("🏛️")
+                                .tags(Arrays.asList("5A景区", "世界遗产", "历史文化"))
+                                .build(),
+                        RecommendationDTO.RecommendationItem.builder()
+                                .title("厦门大学")
+                                .description("中国最美大学，面朝大海，春暖花开")
+                                .image("https://th.bing.com/th/id/R.e6009f1fa68e628fbea646a64c5b364f?rik=YOZdXbhBzF6vtA&riu=http%3a%2f%2fi4.qhimg.com%2ft0148cb44ba1fb18516.jpg&ehk=1LGpHp7%2b3ArFptKvZlHT6PS%2f1DNQJFuaQjn4PfI2yWM%3d&risl=&pid=ImgRaw&r=0")
+                                .icon("🌊")
+                                .tags(Arrays.asList("教育", "历史建筑", "网红打卡"))
+                                .build()))
+                .today(RecommendationDTO.RecommendationItem.builder()
+                        .title("永定土楼")
+                        .description("福建土楼是客家文化的象征，独特的圆形建筑风格令人叹为观止")
+                        .image("https://images.unsplash.com/photo-1589146187514-6d65be8f5530?auto=format&fit=crop&w=800&q=80")
+                        .icon("🏘️")
+                        .visitors(8560)
+                        .rating(4.8)
+                        .build())
+                .build();
+    }
+}

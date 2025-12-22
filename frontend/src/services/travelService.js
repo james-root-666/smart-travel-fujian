@@ -85,5 +85,11 @@ export const travelService = {
   async getChatHistory() {
     const response = await api.get('/assistant/history')
     return response.data
+  },
+
+  // 获取首页推荐
+  async getRecommendations() {
+    const response = await api.get('/recommendations')
+    return response.data
   }
 }
