@@ -1,6 +1,5 @@
 package com.example.smarttrave.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.example.smarttrave.entity.ChatMessage;
 import com.example.smarttrave.mapper.ChatMessageMapper;
@@ -19,14 +18,12 @@ import java.util.List;
 public class AssistantService {
 
     private final ChatMessageMapper chatMessageMapper;
-    private final AiService aiService;
+    private final ChatService chatService;
 
     public Flux<String> chatStream(Long userId, String message) {
-        String prompt = "你是一个专业的福建旅游助手。请回答关于福建旅游的问题，包括景点推荐、行程规划、美食推荐等。回答要专业、友好、详细。用户问题：" + message;
-
         StringBuilder fullResponse = new StringBuilder();
 
-        return aiService.generateStreamResponse(prompt)
+        return chatService.chatStream(message)
                 .map(chunk -> {
                     fullResponse.append(chunk);
                     return chunk;
@@ -47,9 +44,7 @@ public class AssistantService {
     }
 
     public ChatMessage chat(Long userId, String message) {
-        String prompt = "你是一个专业的福建旅游助手。请回答关于福建旅游的问题，包括景点推荐、行程规划、美食推荐等。回答要专业、友好、详细。用户问题：" + message;
-
-        String response = aiService.generateResponse(prompt);
+        String response = chatService.chat(message);
 
         ChatMessage chatMessage = new ChatMessage();
         chatMessage.setUserId(userId);
