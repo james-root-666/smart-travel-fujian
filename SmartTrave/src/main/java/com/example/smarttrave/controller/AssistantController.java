@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.codec.ServerSentEvent;
+
 @RestController
 @RequestMapping("/api/assistant")
 @RequiredArgsConstructor

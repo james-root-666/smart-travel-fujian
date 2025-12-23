@@ -60,20 +60,30 @@ export const travelService = {
     }
 
     const reader = response.body.getReader()
-    const decoder = new TextDecoder()
+    const decoder = new TextDecoder('utf-8')
+    let buffer = ''
 
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
 
-      const chunk = decoder.decode(value)
-      // 处理 SSE 数据格式 (data: content\n\n)
-      const lines = chunk.split('\n')
+      const chunk = decoder.decode(value, { stream: true })
+      buffer += chunk
+
+      const lines = buffer.split('\n')
+      // 保留最后一个可能不完整的行
+      buffer = lines.pop()
+
       for (const line of lines) {
+        if (line.trim() === '') continue;
+
+        // Spring WebFlux SSE 默认格式是 "data:内容"
         if (line.startsWith('data:')) {
-          const content = line.replace('data:', '').trim()
+          const content = line.substring(5) // 去掉 "data:" 5个字符
+          // 如果后端发的是 "data:内容", substring后即为"内容"
+          // 注意：不需要trim()，否则会吃掉AI生成的缩进和空格
           if (content.startsWith('error:')) {
-            throw new Error(content.replace('error:', ''))
+            throw new Error(content.substring(6)) // 去掉 "error:"
           }
           onChunk(content)
         }

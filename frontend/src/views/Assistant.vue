@@ -130,30 +130,57 @@ const sendMessage = async () => {
     time: new Date()
   }
   messages.value.push(assistantMessage)
+  // 获取响应式代理对象，确保修改能触发视图更新
+  const reactiveMsg = messages.value[messages.value.length - 1]
 
   await nextTick()
   scrollToBottom()
 
+  // 缓冲池，用于存储待显示的文字
+  let pendingText = ''
+  let isTyping = false
+
+  // 打字机逻辑：递归调用，每次取一个字符显示
+  const typeNextChar = () => {
+    if (pendingText.length > 0) {
+      // 取出第一个字符追加到消息中
+      reactiveMsg.content += pendingText[0]
+      pendingText = pendingText.slice(1)
+      
+      scrollToBottom()
+      
+      // 设置打字速度，例如 30ms 一个字
+      // 使用 setTimeout 配合 requestAnimationFrame 既保证流畅又不阻塞
+      requestAnimationFrame(() => {
+        setTimeout(typeNextChar, 30) 
+      })
+    } else {
+      isTyping = false
+      // 如果流已结束且队列已空，这里可以做结束处理
+    }
+  }
+
   try {
     await travelService.askAssistantStream(question, (chunk) => {
-      assistantMessage.content += chunk
-      nextTick(() => {
-        scrollToBottom()
-      })
+      pendingText += chunk
+      // 如果还没开始打字，且缓冲区有内容，开始打字循环
+      if (!isTyping && pendingText.length > 0) {
+        isTyping = true
+        typeNextChar()
+      }
     })
     
-    if (!assistantMessage.content) {
-      assistantMessage.content = '抱歉，我暂时无法回答这个问题。'
-    }
+    // 注意：网络请求结束了，但 pendingText 可能还没打完。
+    // 打字机循环会自己一直运行直到 pendingText 为空。
+    
   } catch (error) {
     ElMessage.error('发送失败，请稍后重试')
-    if (!assistantMessage.content) {
-      assistantMessage.content = '抱歉，服务暂时不可用，请稍后再试。'
+    if (!reactiveMsg.content) {
+      reactiveMsg.content = '抱歉，服务暂时不可用，请稍后再试。'
     }
   } finally {
+    // 这里只控制输入框状态，不需要等待文字全部打完
     loading.value = false
-    await nextTick()
-    scrollToBottom()
   }
 }
 
@@ -331,6 +358,7 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.9);
   line-height: 1.6;
   margin-bottom: 0.5rem;
+  white-space: pre-wrap;
 }
 
 .message-time {
