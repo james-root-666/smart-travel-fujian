@@ -23,7 +23,7 @@ public class AssistantService {
     public Flux<String> chatStream(Long userId, String message) {
         StringBuilder fullResponse = new StringBuilder();
 
-        return chatService.chatStream(message)
+        return chatService.chatStream(userId, message)
                 .map(chunk -> {
                     fullResponse.append(chunk);
                     return chunk;
@@ -44,7 +44,7 @@ public class AssistantService {
     }
 
     public ChatMessage chat(Long userId, String message) {
-        String response = chatService.chat(message);
+        String response = chatService.chat(userId, message);
 
         ChatMessage chatMessage = new ChatMessage();
         chatMessage.setUserId(userId);

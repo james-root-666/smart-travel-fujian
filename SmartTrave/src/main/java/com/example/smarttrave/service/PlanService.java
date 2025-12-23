@@ -30,7 +30,7 @@ public class PlanService {
                     "请为我在%s规划一个%d天的旅行行程%s，出发日期是%s。我的偏好是：%s。请提供详细的行程安排，包括每天要游览的景点、推荐的路线和注意事项。请以JSON格式返回，包含summary（行程摘要）、attractions（景点列表，每个景点包含name、location、description，以及该地点的精确坐标latitude和longitude）、totalDistance（总距离，单位km）等字段。",
                     destination, days, budgetInfo, startDate, preferencesForAI);
 
-            String aiResponse = chatService.chat(prompt);
+            String aiResponse = chatService.chat(userId, prompt);
 
             // 提取JSON内容（去除markdown代码块）
             String jsonContent = aiResponse;

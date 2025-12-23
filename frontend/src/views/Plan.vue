@@ -191,7 +191,7 @@ const groupedAttractions = computed(() => {
       let items = []
       
       // 情况 A: day 对象里直接有 activities/items 详细数组
-      const rawItems = day.activities || day.itinerary || day.items
+      const rawItems = day.activities || day.itinerary || day.items || day.plan
       
       if (Array.isArray(rawItems) && rawItems.length > 0) {
         items = rawItems.map(item => {
@@ -411,9 +411,10 @@ const renderRouteOnMap = async () => {
   if (form.destination.includes('漳州')) { baseLat = 24.5167; baseLng = 117.6583; }
 
   // 1. 先收集所有景点的坐标和 Marker
+  const allTripPoints = []
+  
   for (let d = 0; d < daysItems.length; d++) {
     const day = daysItems[d]
-    const dayPoints = []
     
     for (let i = 0; i < day.items.length; i++) {
         const attr = day.items[i]
@@ -429,14 +430,16 @@ const renderRouteOnMap = async () => {
         if (aiLat !== 0 && aiLng !== 0) {
             coords = [aiLat, aiLng]
         } else {
-            // 通过名称匹配坐标库，如果还没匹配到，则使用 baseLat/baseLng + offset
+            // 通过名称匹配坐标库
             coords = coordMap[attr.name] || 
-                     (Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name)) ? coordMap[Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name))] : null) ||
-                     [baseLat + (d * 0.02) + (i * 0.01), baseLng + (d * 0.02) + (i * 0.01)]
+                     (Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name)) ? coordMap[Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name))] : null)
         }
         
+        // 如果找不到坐标，跳过该点
+        if (!coords) continue
+        
         const position = new TMap.LatLng(coords[0], coords[1])
-        dayPoints.push(position)
+        allTripPoints.push(position)
 
         markers.push({
             id: `marker-${d}-${i}`,
@@ -459,58 +462,59 @@ const renderRouteOnMap = async () => {
             }
         })
     }
-
-    // 2. 使用路线规划服务获取真实的道路轨迹
-    if (dayPoints.length > 1 && typeof TMap.service !== 'undefined') {
-        try {
-            const driving = new TMap.service.Driving({
-                policy: 'LEAST_TIME' 
-            });
-
-            // 延迟函数避免并发过高触发 QPS 限制
-            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-            for (let p = 0; p < dayPoints.length - 1; p++) {
-                try {
-                  if (p > 0) await sleep(300); 
-
-                  const res = await driving.search({
-                      from: dayPoints[p],
-                      to: dayPoints[p+1]
-                  });
-
-                  if (res.result && res.result.routes && res.result.routes[0] && res.result.routes[0].polyline) {
-                      let poly = res.result.routes[0].polyline;
-                      // 鲁棒性检查：如果返回的是经纬度数字平铺数组 [lat, lng, lat, lng...]，转换它
-                      if (poly.length > 0 && typeof poly[0] === 'number') {
-                          const newPoly = [];
-                          for (let n = 0; n < poly.length; n += 2) {
-                              newPoly.push(new TMap.LatLng(poly[n], poly[n+1]));
-                          }
-                          poly = newPoly;
-                      }
-                      
-                      if (poly.length >= 2) {
-                          allPathSegments.push(poly);
-                      } else {
-                          allPathSegments.push([dayPoints[p], dayPoints[p+1]]);
-                      }
-                  } else {
-                      allPathSegments.push([dayPoints[p], dayPoints[p+1]]);
-                  }
-                } catch (searchErr) {
-                  console.error('Single route segment search failed:', searchErr);
-                  allPathSegments.push([dayPoints[p], dayPoints[p+1]]);
-                }
-            }
-        } catch (e) {
-            console.warn('Driving service initialization failed:', e);
-            allPathSegments.push(dayPoints);
-        }
-    } else if (dayPoints.length > 1) {
-        allPathSegments.push(dayPoints);
-    }
   }
+
+  // 2. 使用路线规划服务获取真实的道路轨迹（连接所有点）
+  if (allTripPoints.length > 1 && typeof TMap.service !== 'undefined') {
+      try {
+          const driving = new TMap.service.Driving({
+              policy: 'LEAST_TIME' 
+          });
+
+          // 延迟函数避免并发过高触发 QPS 限制
+          const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+          for (let p = 0; p < allTripPoints.length - 1; p++) {
+              try {
+                if (p > 0) await sleep(300); 
+
+                const res = await driving.search({
+                    from: allTripPoints[p],
+                    to: allTripPoints[p+1]
+                });
+
+                if (res.result && res.result.routes && res.result.routes[0] && res.result.routes[0].polyline) {
+                    let poly = res.result.routes[0].polyline;
+                    // 鲁棒性检查：如果返回的是经纬度数字平铺数组 [lat, lng, lat, lng...]，转换它
+                    if (poly.length > 0 && typeof poly[0] === 'number') {
+                        const newPoly = [];
+                        for (let n = 0; n < poly.length; n += 2) {
+                            newPoly.push(new TMap.LatLng(poly[n], poly[n+1]));
+                        }
+                        poly = newPoly;
+                    }
+                    
+                    if (poly.length >= 2) {
+                        allPathSegments.push(poly);
+                    } else {
+                        allPathSegments.push([allTripPoints[p], allTripPoints[p+1]]);
+                    }
+                } else {
+                    allPathSegments.push([allTripPoints[p], allTripPoints[p+1]]);
+                }
+              } catch (searchErr) {
+                console.error('Single route segment search failed:', searchErr);
+                allPathSegments.push([allTripPoints[p], allTripPoints[p+1]]);
+              }
+          }
+      } catch (e) {
+          console.warn('Driving service initialization failed:', e);
+          allPathSegments.push(allTripPoints);
+      }
+  } else if (allTripPoints.length > 1) {
+      allPathSegments.push(allTripPoints);
+  }
+
 
   // 4. 清洗路径数据，确保所有 segment 都是有效的数组且包含至少 2 个点
   const validPathSegments = allPathSegments.filter(path => Array.isArray(path) && path.length >= 2);
