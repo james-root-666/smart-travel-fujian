@@ -185,28 +185,56 @@ const groupedAttractions = computed(() => {
   const plan = selectedPlan.value
   const attractionsList = plan.attractions || []
   
-  // 方案 1: top-level itinerary structure (New standard)
+  // 方案 1: 标准 itinerary 结构 (适配 AI 返回的新格式)
   if (plan.itinerary && Array.isArray(plan.itinerary)) {
     return plan.itinerary.map(day => {
-      const rawItems = day.activities || day.itinerary || day.items || []
-      const items = rawItems.map(item => {
-        // Find detail via name or fuzzy matching
-        const activityText = item.activity || item.attraction || item.name || ''
-        const detail = attractionsList.find(a => 
-          (a.name && activityText.includes(a.name)) || 
-          (activityText && a.name && a.name.includes(activityText))
-        )
+      let items = []
+      
+      // 情况 A: day 对象里直接有 activities/items 详细数组
+      const rawItems = day.activities || day.itinerary || day.items
+      
+      if (Array.isArray(rawItems) && rawItems.length > 0) {
+        items = rawItems.map(item => {
+          const name = item.attraction || item.name || item.activity || ''
+          // 尝试从全局 attractions 列表里找详细信息（含坐标）
+          const detail = attractionsList.find(a => 
+            (a.name && name.includes(a.name)) || (name && a.name && a.name.includes(name))
+          )
+          return {
+            ...detail, // 混入坐标和详细描述
+            ...item,   // 覆盖当天的特殊说明
+            name: detail ? detail.name : name,
+            displayContent: item.description || item.notes || ''
+          }
+        })
+      } 
+      // 情况 B: day 对象里只有 locations 字符串数组和 route 描述 (您遇到的情况)
+      else if (day.locations && Array.isArray(day.locations)) {
+        // 1. 先把 locations 里的地点转为景点卡片
+        items = day.locations.map(locName => {
+          const detail = attractionsList.find(a => a.name === locName || a.name.includes(locName) || locName.includes(a.name))
+          return {
+            ...detail,
+            name: locName, // 保持原始名称
+            displayContent: detail ? detail.description : '', // 显示景点简介
+            location: detail ? detail.location : ''
+          }
+        })
         
-        return {
-          ...detail,
-          ...item,
-          name: detail ? detail.name : (item.attraction || item.name || activityText),
-          description: item.notes || item.description || (detail ? detail.description : ''),
-          displayContent: activityText
+        // 2. 如果有 route 字段，把它作为一个特殊的“行程概览”条目加在最前面或展示在 header
+        if (day.route) {
+          // 这里我们将 route 作为一个特殊的文本 item 加入，或者您也可以修改 template 专门展示 route
+          // 为了简单适配现有 template，我们把它加为第一个 item，但标记为 route 类型
+          items.unshift({
+            name: '🚶 行程路线',
+            displayContent: day.route,
+            transportation: '当日交通安排'
+          })
         }
-      })
+      }
+
       return {
-        dayLabel: day.day || 'Day',
+        dayLabel: `Day ${day.day}`,
         dayNumber: day.day, 
         date: day.date,
         items
@@ -214,34 +242,21 @@ const groupedAttractions = computed(() => {
     })
   }
 
-  // 方案 2: attractions contains itinerary (Legacy/Alternative)
+  // 方案 2: 旧版结构 (兼容代码)
   if (plan.attractions && Array.isArray(plan.attractions)) {
-    const firstItem = plan.attractions[0]
-    if (firstItem && (firstItem.itinerary || firstItem.activities)) {
-      return plan.attractions.map((day, idx) => ({
-        dayLabel: day.day ? `Day ${day.day}` : `Day ${idx + 1}`,
-        dayNumber: day.day || idx + 1,
-        date: day.date,
-        items: day.itinerary || day.activities
-      }))
-    }
-
-    // 方案 3: flat structure (Oldest)
+     // ... (原有兼容逻辑保持不变或者直接简化，因为 AI 现在倾向于返回 itinerary)
+     // 为防止死代码，保留一个简单的 fallback
     const groups = {}
     plan.attractions.forEach(attr => {
       const day = attr.day || 1
       if (!groups[day]) groups[day] = []
       groups[day].push(attr)
     })
-    return Object.keys(groups).map(day => ({
+     return Object.keys(groups).map(day => ({
       dayLabel: `Day ${day}`,
       dayNumber: day,
       items: groups[day]
-    })).sort((a, b) => {
-      const aN = parseInt(a.dayNumber) || 0
-      const bN = parseInt(b.dayNumber) || 0
-      return aN - bN
-    })
+    })).sort((a, b) => a.dayNumber - b.dayNumber)
   }
 
   return []

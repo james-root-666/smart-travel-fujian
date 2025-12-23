@@ -24,6 +24,7 @@ public class LangChain4jConfig {
                 .apiKey(apiKey)
                 .modelName(modelName)
                 .baseUrl(baseUrl)
+                .timeout(java.time.Duration.ofSeconds(120))
                 .build();
     }
 
@@ -33,6 +34,7 @@ public class LangChain4jConfig {
                 .apiKey(apiKey)
                 .modelName(modelName)
                 .baseUrl(baseUrl)
+                .timeout(java.time.Duration.ofSeconds(120))
                 .build();
     }
 }

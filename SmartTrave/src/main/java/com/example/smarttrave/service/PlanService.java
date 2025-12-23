@@ -1,6 +1,7 @@
 package com.example.smarttrave.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.smarttrave.entity.TripPlan;
 import com.example.smarttrave.mapper.TripPlanMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -58,9 +59,9 @@ public class PlanService {
     }
 
     public List<TripPlan> getUserPlans(Long userId) {
-        return tripPlanMapper.selectList(
-                Wrappers.lambdaQuery(TripPlan.class)
-                        .eq(TripPlan::getUserId, userId)
-                        .orderByDesc(TripPlan::getCreatedAt));
+        LambdaQueryWrapper<TripPlan> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(TripPlan::getUserId, userId)
+                .orderByDesc(TripPlan::getCreatedAt);
+        return tripPlanMapper.selectList(queryWrapper);
     }
 }
