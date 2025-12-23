@@ -55,16 +55,6 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
         String key = KEY_PREFIX + memoryId;
 
-        // Clear existing list and push new messages
-        // Note: For production, consider using a transaction or Lua script for
-        // atomicity if needed.
-        // But for simple chat memory, replacing the list is often acceptable usage
-        // pattern
-        // if we are just appending or if the list is small.
-        // However, ChatMemory usually provides the FULL list of messages to
-        // 'updateMessages',
-        // so we should overwrite the list.
-
         redisTemplate.delete(key);
 
         if (messages == null || messages.isEmpty()) {

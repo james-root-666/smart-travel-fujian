@@ -42,6 +42,11 @@ public class LangChain4jConfig {
     }
 
     @Bean
+    public dev.langchain4j.store.memory.chat.ChatMemoryStore chatMemoryStore() {
+        return new dev.langchain4j.store.memory.chat.InMemoryChatMemoryStore();
+    }
+
+    @Bean
     public ChatMemoryProvider chatMemoryProvider(dev.langchain4j.store.memory.chat.ChatMemoryStore chatMemoryStore) {
         return memoryId -> MessageWindowChatMemory.builder()
                 .id(memoryId)

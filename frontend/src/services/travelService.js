@@ -97,6 +97,12 @@ export const travelService = {
     return response.data
   },
 
+  // 清除聊天上下文记忆
+  async clearChatHistory() {
+    const response = await api.delete('/assistant/history')
+    return response.data
+  },
+
   // 获取首页推荐
   async getRecommendations() {
     const response = await api.get('/recommendations')

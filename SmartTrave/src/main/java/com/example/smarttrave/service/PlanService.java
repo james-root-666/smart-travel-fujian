@@ -27,10 +27,18 @@ public class PlanService {
                     : "";
 
             String prompt = String.format(
-                    "请为我在%s规划一个%d天的旅行行程%s，出发日期是%s。我的偏好是：%s。请提供详细的行程安排，包括每天要游览的景点、推荐的路线和注意事项。请以JSON格式返回，包含summary（行程摘要）、attractions（景点列表，每个景点包含name、location、description，以及该地点的精确坐标latitude和longitude）、totalDistance（总距离，单位km）等字段。",
+                    "请为我在%s规划一个%d天的旅行行程%s，出发日期是%s。我的偏好是：%s。请提供详细的行程安排。请以JSON格式返回，严格包含以下必须字段：\n" +
+                            "1. summary（行程摘要）\n" +
+                            "2. attractions（景点列表，包含name, location, description, latitude, longitude）\n" +
+                            "3. itinerary（详细每日行程数组），每个元素包含：date, day, plan（数组，包含 time, activity）\n" +
+                            "4. totalDistance（总距离）\n" +
+                            "5. notes（注意事项）\n" +
+                            "不需要markdown代码块格式，直接返回JSON字符串。",
                     destination, days, budgetInfo, startDate, preferencesForAI);
 
-            String aiResponse = chatService.chat(userId, prompt);
+            // 使用独立的 MemoryId (userId + "_PLANNING")，避免污染通用聊天的上下文
+            // 这样“聊天助手”不会因为看到了这里的 JSON 历史而开始总是回复 JSON
+            String aiResponse = chatService.chat(userId + "_PLANNING", prompt);
 
             // 提取JSON内容（去除markdown代码块）
             String jsonContent = aiResponse;

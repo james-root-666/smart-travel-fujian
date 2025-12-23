@@ -19,6 +19,7 @@ public class AssistantService {
 
     private final ChatMessageMapper chatMessageMapper;
     private final ChatService chatService;
+    private final dev.langchain4j.store.memory.chat.ChatMemoryStore chatMemoryStore;
 
     public Flux<String> chatStream(Long userId, String message) {
         StringBuilder fullResponse = new StringBuilder();
@@ -62,5 +63,9 @@ public class AssistantService {
                         .eq(ChatMessage::getUserId, userId)
                         .orderByDesc(ChatMessage::getCreatedAt)
                         .last("LIMIT 50"));
+    }
+
+    public void clearMemory(Long userId) {
+        chatMemoryStore.deleteMessages(userId);
     }
 }

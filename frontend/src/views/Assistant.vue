@@ -81,7 +81,7 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted } from 'vue'
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import Layout from '../components/Layout.vue'
 import { travelService } from '../services/travelService'
 import { ElMessage } from 'element-plus'
@@ -199,6 +199,14 @@ const formatTime = (date) => {
 
 onMounted(() => {
   scrollToBottom()
+})
+
+onUnmounted(() => {
+  // 离开页面时，通知后端清除当前用户的 AI 上下文记忆
+  // 这样当用户之后（或者去规划页面）再回来时，不会因为残留的对话上下文而导致混乱（例如一直返回 JSON）
+  travelService.clearChatHistory().catch(err => {
+    console.error('Failed to clear chat memory on unmount:', err)
+  })
 })
 </script>
 

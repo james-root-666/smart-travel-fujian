@@ -283,21 +283,45 @@ const handlePlan = async () => {
     
     if (response && response.plan) {
       let rawData = response.plan.planDetails
-      let planData = null
+        let planData = null
       
+      const robustParse = (str) => {
+        try {
+          // 1. 尝试标准 JSON 解析
+          return JSON.parse(str)
+        } catch (e) {
+          console.warn('Standard JSON parse failed, trying lenient mode...', e)
+          try {
+            // 2. 尝试更宽容的解析 (new Function)
+            // 可以处理尾随逗号、单引号、属性名无引号等 JS 对象格式错误
+            // 安全性注意：仅用于解析可信来源（如 AI）的数据
+            return new Function('return ' + str)()
+          } catch (e2) {
+             throw e // 抛出原始错误
+          }
+        }
+      }
+
       if (typeof rawData === 'string') {
         try {
           // Normalize JSON string
           let cleaned = rawData.replace(/```json\n?|```/g, '').trim()
           cleaned = cleaned.replace(/(\d)圩(\d)/g, '$11$2') // Fix common typo
-          planData = JSON.parse(cleaned)
+          
+          // 尝试修复常见的未转义换行符问题
+          // 如果字符串中有未转义的换行符（但不是在对象结构中），尝试替换
+          // 这里做一个简单的清理，移除可能会破坏 JSON 的控制字符
+          cleaned = cleaned.replace(/[\u0000-\u0019]+/g, ' ') 
+          
+          planData = robustParse(cleaned)
         } catch (e) {
           console.error('JSON Parse failed', e)
           // Try aggressive extraction
           const match = rawData.match(/\{[\s\S]*\}/)
           if (match) {
             try {
-              planData = JSON.parse(match[0].replace(/(\d)圩(\d)/g, '$11$2'))
+              let innerClean = match[0].replace(/(\d)圩(\d)/g, '$11$2')
+              planData = robustParse(innerClean)
             } catch (innerE) {
               console.error('Aggressive parse failed', innerE)
             }
@@ -308,6 +332,11 @@ const handlePlan = async () => {
       }
 
       if (planData) {
+        // Fix: Ensure notes is an array (AI might return a long string)
+        if (planData.notes && typeof planData.notes === 'string') {
+          planData.notes = planData.notes.split(/\r?\n/).filter(n => n.trim().length > 0)
+        }
+
         plans.value = [planData]
         ElMessage.success('行程规划成功！')
         
@@ -412,6 +441,7 @@ const renderRouteOnMap = async () => {
 
   // 1. 先收集所有景点的坐标和 Marker
   const allTripPoints = []
+  const visitedLocations = new Set() // Track visited locations to prevent duplicate markers
   
   for (let d = 0; d < daysItems.length; d++) {
     const day = daysItems[d]
@@ -424,6 +454,8 @@ const renderRouteOnMap = async () => {
         if (isAction) continue
 
         let coords;
+        let matchedKeyName = null;
+        
         const aiLat = parseCoord(attr.latitude)
         const aiLng = parseCoord(attr.longitude)
 
@@ -431,32 +463,65 @@ const renderRouteOnMap = async () => {
             coords = [aiLat, aiLng]
         } else {
             // 通过名称匹配坐标库
-            coords = coordMap[attr.name] || 
-                     (Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name)) ? coordMap[Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name))] : null)
+            // 1. 尝试直接匹配
+            if (coordMap[attr.name]) {
+                coords = coordMap[attr.name]
+            } 
+            // 2. 尝试模糊匹配 (Key 包含 Name 或 Name 包含 Key)
+            else {
+                const matchedKey = Object.keys(coordMap).find(k => attr.name.includes(k) || k.includes(attr.name))
+                if (matchedKey) {
+                    coords = coordMap[matchedKey]
+                    matchedKeyName = matchedKey // 记录匹配到的标准地名
+                }
+            }
         }
         
         // 如果找不到坐标，跳过该点
         if (!coords) continue
         
         const position = new TMap.LatLng(coords[0], coords[1])
-        allTripPoints.push(position)
+        
+        // Add to route path (always, unless it's a super-close consecutive point)
+        let isConsecutiveDup = false
+        if (allTripPoints.length > 0) {
+            const lastPoint = allTripPoints[allTripPoints.length - 1]
+            const dist = Math.sqrt(Math.pow(lastPoint.getLat() - coords[0], 2) + Math.pow(lastPoint.getLng() - coords[1], 2))
+            if (dist < 0.002) {
+                isConsecutiveDup = true
+            }
+        }
+        
+        if (!isConsecutiveDup) {
+            allTripPoints.push(position)
+        }
+
+        // Check for global duplicates for MARKERS (Visual clutter reduction)
+        const coordKey = `${coords[0].toFixed(4)},${coords[1].toFixed(4)}`
+        if (visitedLocations.has(coordKey)) {
+            continue // Skip adding visual marker if location already marked
+        }
+        visitedLocations.add(coordKey)
+
+        // 使用匹配到的标准地名，或者原始名称
+        let finalName = matchedKeyName || attr.name
 
         markers.push({
             id: `marker-${d}-${i}`,
             styleId: 'marker',
             position: position,
             label: {
-                content: `${markers.length + 1}. ${attr.name}`,
+                content: `[${markers.length + 1}] ${finalName}`,
                 offset: { x: 0, y: -45 },
                 style: {
                     color: '#fff',
-                    fontSize: '13px',
+                    fontSize: '14px',
                     fontWeight: 'bold',
-                    backgroundColor: 'rgba(55, 119, 255, 0.95)',
-                    padding: '4px 12px',
-                    borderRadius: '20px',
-                    border: '2px solid #fff',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                    backgroundColor: '#3777FF',
+                    padding: '6px 14px',
+                    borderRadius: '4px',
+                    border: '1px solid #fff',
+                    boxShadow: '0 4px 8px rgba(0,0,0,0.4)',
                     whiteSpace: 'nowrap'
                 }
             }
@@ -572,6 +637,42 @@ const renderRouteOnMap = async () => {
     const bounds = new TMap.LatLngBounds()
     markers.forEach(m => bounds.extend(m.position))
     map.fitBounds(bounds, { padding: 120 })
+  }
+
+  // 6. 渲染文本标签 (MultiLabel) - 解决 MultiMarker 标签不显示的问题
+  if (markers.length > 0) {
+    const labelGeometries = markers.map((m, idx) => {
+       // 从 label.content 中提取或重新构建文本
+       // m.label.content 格式为 "[1] 地点名"
+       return {
+          id: `label-${idx}`,
+          styleId: 'label_blue',
+          position: m.position,
+          content: m.label.content
+       }
+    })
+
+    new TMap.MultiLabel({
+      id: 'label-layer',
+      map: map,
+      styles: {
+        'label_blue': new TMap.LabelStyle({
+          color: '#2c3e50', // Deep Blue-Grey (Comfortable dark text)
+          showBorder: true,
+          borderColor: '#ffffff', // White border to blend with bg or use transparency
+          backgroundColor: '#ffffff', // White background
+          padding: [5, 10], // Slightly more compact
+          borderRadius: 3, // Softer corners
+          fontSize: 13, // Standard readable size
+          fontWeight: '600', // Semi-bold
+          lineHeight: 18,
+          opacity: 0.95,
+          offset: { x: 0, y: -42 },
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)' // Softer shadow
+        })
+      },
+      geometries: labelGeometries
+    })
   }
 }
 

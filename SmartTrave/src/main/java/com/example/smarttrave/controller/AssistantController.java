@@ -126,6 +126,36 @@ public class AssistantController {
         }
     }
 
+    @DeleteMapping("/history")
+    public ResponseEntity<?> clearHistory(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        try {
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.status(401).body(Map.of("error", "未授权，请先登录"));
+            }
+
+            String token = authHeader.substring(7);
+            if (!jwtUtil.validateToken(token)) {
+                return ResponseEntity.status(401).body(Map.of("error", "Token无效或已过期"));
+            }
+
+            String username = jwtUtil.getUsernameFromToken(token);
+            var user = authService.getUserByUsername(username);
+
+            if (user == null) {
+                return ResponseEntity.status(404).body(Map.of("error", "用户不存在"));
+            }
+
+            // 清除 AI 上下文记忆
+            assistantService.clearMemory(user.getId());
+
+            return ResponseEntity.ok(Map.of("message", "聊天记忆已清除"));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @Data
     static class ChatRequest {
         private String message;
