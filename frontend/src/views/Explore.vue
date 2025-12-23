@@ -102,7 +102,7 @@
               <div class="info-card info-card-full">
                 <div class="card-header">
                   <div class="card-icon-wrapper">
-                    <span class="card-icon">�️</span>
+                    <span class="card-icon">🗺️</span>
                     <div class="icon-pulse"></div>
                   </div>
                   <div class="card-title">地理位置</div>
@@ -118,7 +118,7 @@
               <div class="info-card">
                 <div class="card-header">
                   <div class="card-icon-wrapper">
-                    <span class="card-icon">�</span>
+                    <span class="card-icon">📍</span>
                     <div class="icon-pulse"></div>
                   </div>
                   <div class="card-title">位置信息</div>

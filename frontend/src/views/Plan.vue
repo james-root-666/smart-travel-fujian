@@ -68,7 +68,10 @@
             </div>
 
             <div v-if="plans.length > 0" class="plans-section tech-card">
-              <h3 class="card-title">规划方案</h3>
+              <div class="section-header">
+                <h3 class="card-title">为您推荐的方案</h3>
+                <span class="plan-tag">{{ plans.length }} 个方案</span>
+              </div>
               <div class="plans-list">
                 <div
                   v-for="(plan, index) in plans"
@@ -77,8 +80,18 @@
                   :class="{ active: selectedPlanIndex === index }"
                   @click="selectPlan(index)"
                 >
-                  <div class="plan-number">方案 {{ index + 1 }}</div>
-                  <p class="plan-summary">{{ plan.summary || '查看详情' }}</p>
+                  <div class="plan-badge" v-if="index === 0">✨ 最佳推荐</div>
+                  <div class="plan-content-wrapper">
+                    <div class="plan-header-row">
+                      <span class="plan-icon-circle">{{ index + 1 }}</span>
+                      <h4 class="plan-name">行程方案 {{ index + 1 }}</h4>
+                    </div>
+                    <p class="plan-summary" :title="plan.summary">{{ plan.summary || '点击查看详细行程规划与地图路线...' }}</p>
+                    <div class="plan-footer">
+                      <span class="plan-meta">预计 {{ form.days }} 天</span>
+                      <span class="view-btn">查看详情 <span>→</span></span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -716,42 +729,140 @@ onUnmounted(() => {
   margin-bottom: 1rem;
 }
 
-.plans-list {
+.section-header {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.plan-tag {
+  background: rgba(102, 126, 234, 0.2);
+  color: #a0c4ff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.plans-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
 }
 
 .plan-item {
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  border: 1px solid rgba(102, 126, 234, 0.3);
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
 }
 
-.plan-item:hover, .plan-item.active {
-  background: rgba(102, 126, 234, 0.1);
-  border-color: rgba(102, 126, 234, 0.5);
-  transform: translateX(5px);
+.plan-item:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border-color: rgba(102, 126, 234, 0.4);
 }
 
-.plan-number {
+.plan-item.active {
+  background: linear-gradient(145deg, rgba(102, 126, 234, 0.15), rgba(161, 140, 209, 0.05));
+  border: 1px solid #667eea;
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
+
+.plan-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-bottom-left-radius: 12px;
+  box-shadow: -2px 2px 10px rgba(255, 215, 0, 0.3);
+  z-index: 2;
+}
+
+.plan-content-wrapper {
+  padding: 1.5rem;
+}
+
+.plan-header-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.plan-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+}
+
+.plan-name {
+  font-size: 1.2rem;
   font-weight: 600;
-  color: #667eea;
-  margin-bottom: 0.5rem;
+  color: #fff;
+  margin: 0;
+  letter-spacing: 0.5px;
 }
 
 .plan-summary {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
   line-height: 1.6;
-  font-size: 0.9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-bottom: 1.5rem;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 3em; /* Approximate height for 2 lines */
+}
+
+.plan-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1rem;
+}
+
+.plan-meta {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.view-btn {
+  font-size: 0.9rem;
+  color: #667eea;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.2s;
+}
+
+.plan-item:hover .view-btn {
+  transform: translateX(3px);
+  color: #f093fb;
 }
 
 /* 详细计划样式 */
