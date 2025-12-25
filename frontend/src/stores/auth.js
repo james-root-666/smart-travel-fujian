@@ -15,7 +15,8 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', response.token)
       return { success: true }
     } catch (error) {
-      return { success: false, error: error.message || '登录失败' }
+      const errorMessage = error.response?.data?.error || error.message || '登录失败'
+      return { success: false, error: errorMessage }
     }
   }
 
@@ -26,7 +27,8 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', response.token)
       return { success: true }
     } catch (error) {
-      return { success: false, error: error.message || '注册失败' }
+      const errorMessage = error.response?.data?.error || error.message || '注册失败'
+      return { success: false, error: errorMessage }
     }
   }
 

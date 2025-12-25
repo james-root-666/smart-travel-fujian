@@ -213,9 +213,10 @@ const handleRegister = async () => {
   background-clip: text;
   margin-bottom: 0.5rem;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .title-icon {
@@ -276,8 +277,6 @@ const handleRegister = async () => {
 @media (max-width: 768px) {
   .register-page {
     padding: 1rem;
-    align-items: flex-start;
-    padding-top: 2rem;
   }
   .register-container {
     max-width: 100%;
@@ -299,7 +298,6 @@ const handleRegister = async () => {
 @media (max-width: 480px) {
   .register-page {
     padding: 0.5rem;
-    padding-top: 1.5rem;
   }
   .register-card {
     padding: 1.5rem 1rem;
