@@ -89,7 +89,7 @@ import { ElMessage } from 'element-plus'
 const messages = ref([
   {
     type: 'assistant',
-    content: '您好！我是智游福建的AI助手，可以为您解答关于福建旅游的任何问题。',
+    content: '您好！我是闽韵云图的AI助手，可以为您解答关于福建旅游的任何问题。',
     time: new Date()
   }
 ])
@@ -259,6 +259,9 @@ onUnmounted(() => {
 }
 
 .page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 3rem;
 }
@@ -272,8 +275,9 @@ onUnmounted(() => {
   background-clip: text;
   margin-bottom: 0.5rem;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .title-icon {

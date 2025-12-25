@@ -115,12 +115,12 @@
           <div class="intro-header">
             <h2 class="intro-title">
               <span class="intro-icon">🏞️</span>
-              <span>智游福建</span>
+              <span>闽韵云图</span>
             </h2>
           </div>
           <div class="intro-content">
             <p class="intro-text">
-              智游福建是一个智能化的旅游服务平台，致力于为游客提供全方位的福建旅游服务体验。
+              闽韵云图是一个智能化的旅游服务平台，致力于为游客提供全方位的福建旅游服务体验。
               我们整合了AI人工智能技术，为您提供个性化的景点推荐、智能行程规划和24小时在线咨询服务。
             </p>
             <div class="intro-features">

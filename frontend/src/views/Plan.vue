@@ -730,6 +730,9 @@ onUnmounted(() => {
 }
 
 .page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 3rem;
 }
@@ -743,8 +746,9 @@ onUnmounted(() => {
   background-clip: text;
   margin-bottom: 0.5rem;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .title-icon {

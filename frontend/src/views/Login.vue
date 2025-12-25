@@ -9,7 +9,7 @@
             <span class="title-icon">🔐</span>
             登录
           </h1>
-          <p class="subtitle">欢迎回到智游福建</p>
+          <p class="subtitle">欢迎回到闽韵云图</p>
         </div>
         
         <el-form :model="form" :rules="rules" ref="formRef" class="login-form">

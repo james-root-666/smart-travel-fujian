@@ -6,7 +6,7 @@
         <div class="logo">
           <router-link to="/home" class="logo-link">
             <span class="logo-icon">🚀</span>
-            <h2 class="logo-text">智游福建</h2>
+            <h2 class="logo-text">闽韵云图</h2>
             <span class="logo-glow"></span>
           </router-link>
         </div>

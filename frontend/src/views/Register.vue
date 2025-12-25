@@ -9,7 +9,7 @@
             <span class="title-icon">✨</span>
             注册
           </h1>
-          <p class="subtitle">加入智游福建，开启智能旅行</p>
+          <p class="subtitle">加入闽韵云图，开启智能旅行</p>
         </div>
         
         <el-form :model="form" :rules="rules" ref="formRef" class="register-form">

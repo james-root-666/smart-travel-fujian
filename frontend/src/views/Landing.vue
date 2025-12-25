@@ -5,7 +5,7 @@
     <header class="header">
       <div class="container">
         <div class="logo">
-          <h1>智游福建</h1>
+          <h1>闽韵云图</h1>
         </div>
         <nav class="nav">
           <router-link to="/login" class="nav-link">登录</router-link>
@@ -50,7 +50,7 @@
 
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2024 智游福建. All rights reserved.</p>
+        <p>&copy; 2024 闽韵云图. All rights reserved.</p>
       </div>
     </footer>
   </div>
