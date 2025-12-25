@@ -942,7 +942,7 @@ onMounted(() => {
 
 .detail-image-wrapper {
   margin-bottom: 2rem;
-  height: 400px;
+  height: 600px;
   border-radius: 20px;
   overflow: hidden;
   position: relative;

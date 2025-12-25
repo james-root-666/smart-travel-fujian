@@ -14,7 +14,7 @@ public class RecommendationService {
                         RecommendationDTO.RecommendationItem.builder()
                                 .title("武夷山风景区")
                                 .description("世界文化与自然双重遗产，以丹霞地貌和茶文化闻名")
-                                .image("https://vcg00.cfp.cn/html/images/wechat/wechat1.jpg")
+                                .image("https://th.bing.com/th/id/OIP.r7F0IVX2I6EXNGrXwez2fQHaEo?w=317&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")
                                 .icon("🏔️")
                                 .tags(Arrays.asList("5A景区", "世界遗产", "自然风光"))
                                 .build(),
@@ -35,7 +35,7 @@ public class RecommendationService {
                 .today(RecommendationDTO.RecommendationItem.builder()
                         .title("永定土楼")
                         .description("福建土楼是客家文化的象征，独特的圆形建筑风格令人叹为观止")
-                        .image("https://images.unsplash.com/photo-1589146187514-6d65be8f5530?auto=format&fit=crop&w=800&q=80")
+                        .image("https://th.bing.com/th/id/OIP.ALIWbvr1SsF3fYj652wr6QHaEK?w=292&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3")
                         .icon("🏘️")
                         .visitors(8560)
                         .rating(4.8)
