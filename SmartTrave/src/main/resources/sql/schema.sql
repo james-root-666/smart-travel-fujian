@@ -5,77 +5,522 @@ USE smarttravel;
 
 -- 用户表
 DROP TABLE IF EXISTS users;
-CREATE TABLE users (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    email VARCHAR(100),
+CREATE TABLE users
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    username   VARCHAR(50)  NOT NULL UNIQUE,
+    password   VARCHAR(255) NOT NULL,
+    email      VARCHAR(100),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
 -- 景区表
 DROP TABLE IF EXISTS attractions;
-CREATE TABLE attractions (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(200) NOT NULL,
-    location VARCHAR(200) NOT NULL,
+CREATE TABLE attractions
+(
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(200) NOT NULL,
+    location    VARCHAR(200) NOT NULL,
     description TEXT,
-    image VARCHAR(500),
-    details TEXT,
-    latitude DECIMAL(10, 8),
-    longitude DECIMAL(11, 8),
+    image       TEXT,
+    details     TEXT,
+    latitude    DECIMAL(10, 8),
+    longitude   DECIMAL(11, 8),
     INDEX idx_name (name),
     FULLTEXT idx_description (description)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
 -- 行程规划表
 DROP TABLE IF EXISTS trip_plans;
-CREATE TABLE trip_plans (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id BIGINT UNSIGNED NOT NULL,
-    destination VARCHAR(200) NOT NULL,
-    start_date DATE NOT NULL,
-    days INT NOT NULL,
-    preferences JSON,
+CREATE TABLE trip_plans
+(
+    id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id      BIGINT UNSIGNED NOT NULL,
+    destination  VARCHAR(200)    NOT NULL,
+    start_date   DATE            NOT NULL,
+    days         INT             NOT NULL,
+    preferences  JSON,
     plan_details TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
 -- 聊天消息表
 DROP TABLE IF EXISTS chat_messages;
-CREATE TABLE chat_messages (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id BIGINT UNSIGNED NOT NULL,
-    message TEXT NOT NULL,
-    response TEXT,
+CREATE TABLE chat_messages
+(
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT UNSIGNED NOT NULL,
+    message    TEXT            NOT NULL,
+    response   TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     INDEX idx_user_created (user_id, created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 插入示例景区数据
-INSERT INTO attractions (name, location, description, image, details, latitude, longitude) VALUES
-('鼓浪屿', '厦门市思明区', '鼓浪屿是厦门的一个小岛，以其独特的建筑风格和美丽的海景而闻名。岛上有很多历史建筑和博物馆，是一个理想的旅游目的地。', 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800', '鼓浪屿位于厦门岛西南隅，面积约1.87平方公里，与厦门岛隔海相望。岛上气候宜人，四季如春，无车马喧嚣，有鸟语花香，素有"海上花园"之誉。', 24.4471, 118.0669),
-('三坊七巷', '福州市鼓楼区', '三坊七巷是福州的历史文化街区，保存了大量明清时期的古建筑，是了解福州历史文化的重要场所。', 'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=800', '三坊七巷起于晋，完善于唐五代，至明清鼎盛，古老的坊巷格局至今基本保留完整，是中国都市仅存的一块"里坊制度活化石"。', 26.0745, 119.2965),
-('武夷山', '南平市武夷山市', '武夷山是世界自然与文化双重遗产，以其独特的丹霞地貌和丰富的生物多样性而闻名。', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', '武夷山位于福建省西北部，是中国著名的风景旅游区和避暑胜地。属典型的丹霞地貌，是首批国家级重点风景名胜区之一。', 27.7566, 117.6384),
-('土楼', '龙岩市永定区', '福建土楼是客家文化的象征，以其独特的圆形和方形建筑结构而闻名于世，被列入世界文化遗产。', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', '福建土楼产生于宋元，成熟于明末、清代和民国时期。土楼以生土为主要建筑材料、生土与木结构相结合，并不同程度地使用石材的大型居民建筑。', 24.7236, 116.7326),
-('湄洲岛', '莆田市秀屿区', '湄洲岛是妈祖文化的发源地，岛上建有妈祖祖庙，是海内外妈祖信众的朝圣中心。', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800', '湄洲岛位于福建省莆田市中心东南42公里，是莆田市第二大岛，全岛南北纵向狭长，形如娥眉，故称湄洲。', 25.0789, 119.1234);
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
 -- 网站统计表
 DROP TABLE IF EXISTS site_statistics;
-CREATE TABLE site_statistics (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    stat_key VARCHAR(50) NOT NULL UNIQUE COMMENT '统计项标识',
-    stat_value BIGINT NOT NULL DEFAULT 0 COMMENT '统计值',
+CREATE TABLE site_statistics
+(
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    stat_key    VARCHAR(50) NOT NULL UNIQUE COMMENT '统计项标识',
+    stat_value  BIGINT      NOT NULL DEFAULT 0 COMMENT '统计值',
     description VARCHAR(200) COMMENT '描述',
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    updated_at  DATETIME             DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
 
--- 插入初始统计数据
-INSERT INTO site_statistics (stat_key, stat_value, description) VALUES
-('hot_spots', 71, '热门景点数量'),
-('active_users', 100, '活跃用户数量'),
-('trip_plans', 0, '行程规划次数'),
-('ai_consultations', 0, 'AI咨询次数');
+-- 景点评价表
+DROP TABLE IF EXISTS reviews;
+CREATE TABLE reviews
+(
+    id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id       BIGINT UNSIGNED NOT NULL COMMENT '用户ID',
+    attraction_id BIGINT UNSIGNED NOT NULL COMMENT '景点ID',
+    rating        INT             NOT NULL COMMENT '评分(1-5)',
+    comment       TEXT COMMENT '评论内容',
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (attraction_id) REFERENCES attractions (id) ON DELETE CASCADE,
+    INDEX idx_attraction (attraction_id),
+    INDEX idx_user (user_id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+-- =====================================================
+-- 初始数据插入
+-- =====================================================
+
+-- 插入网站统计初始数据
+INSERT INTO site_statistics (id, stat_key, stat_value, description, updated_at)
+VALUES (1, 'hot_spots', 71, '热门景点数量', '2025-12-27 09:54:41'),
+       (2, 'active_users', 100, '活跃用户数量', '2025-12-27 09:54:41'),
+       (3, 'trip_plans', 3, '行程规划次数', '2025-12-27 09:57:35'),
+       (4, 'ai_consultations', 1, 'AI咨询次数', '2025-12-27 09:55:01');
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (6, '鼓浪屿', '厦门市思明区',
+        '鼓浪屿是厦门的一个小岛，以其独特的建筑风格和美丽的海景而闻名。岛上有很多历史建筑和博物馆，是一个理想的旅游目的地。',
+        'https://youimg1.c-ctrip.com/target/0105u1200087cqv2aD4F0_D_10000_1200.jpg?proc=autoorient',
+        '鼓浪屿位于厦门岛西南隅，面积约1.87平方公里，与厦门岛隔海相望。岛上气候宜人，四季如春，无车马喧嚣，有鸟语花香，素有""海上花园""之誉。岛上保存着许多中外风格各异的建筑物，有""万国建筑博览""之称。',
+        24.44710000, 118.06690000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (7, '厦门大学', '厦门市思明区',
+        '中国最美大学之一，面朝大海，春暖花开。校园内建筑风格独特，环境优美，是著名的旅游景点。',
+        'https://th.bing.com/th/id/R.e6009f1fa68e628fbea646a64c5b364f?rik=YOZdXbhBzF6vtA&riu=http%3a%2f%2fi4.qhimg.com%2ft0148cb44ba1fb18516.jpg&ehk=1LGpHp7%2b3ArFptKvZlHT6PS%2f1DNQJFuaQjn4PfI2yWM%3d&risl=&pid=ImgRaw&r=0',
+        '厦门大学由著名爱国华侨领袖陈嘉庚先生于1921年创办，是中国近代教育史上第一所华侨创办的大学。校园依山傍海，风景秀丽，被誉为""中国最美大学""。',
+        24.44440000, 118.09690000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (8, '南普陀寺', '厦门市思明区', '厦门著名的佛教寺庙，位于五老峰下，是闽南佛教圣地之一。',
+        'https://th.bing.com/th/id/OIP.bUdV_E5JHZ1x7EGia1wqkQHaE7?w=260&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '南普陀寺始建于唐代，为闽南佛教胜地之一。寺内供奉观世音菩萨，与浙江普陀山观音道场类似，又在普陀山以南而得名""南普陀寺""。',
+        24.44440000, 118.09690000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (9, '曾厝垵', '厦门市思明区', '曾厝垵是一个小渔村，现在已经发展成为厦门最文艺的村落，有很多特色小店和民宿。',
+        'https://th.bing.com/th/id/R.6bfa2ab46754f6a0ad282d306df3ec27?rik=B2ZXlFAaPwg3yA&riu=http%3a%2f%2fyouimg1.c-ctrip.com%2ftarget%2ffd%2ftg%2fg4%2fM05%2f1C%2fF6%2fCggYHlZ_tOmAJvIzABmw319Y2YY031.jpg&ehk=M1A2C%2bI%2bdeH8ROdBFTLG53KLBoka4910paTNjfZz6hs%3d&risl=&pid=ImgRaw&r=0',
+        '曾厝垵被誉为""全国最文艺村落""，这里有很多家庭旅馆、青年客栈、富有情调的咖啡厅、餐吧、个性小店在此云集。',
+        24.43330000, 118.11670000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (10, '环岛路', '厦门市思明区', '厦门环岛路是厦门市环海风景旅游干道之一，沿途风景优美，是骑行和散步的好地方。',
+        'https://img1.qunarzz.com/travel/d6/1801/99/5bbf72d5baa59eb5.jpg',
+        '环岛路全程43公里，路宽44-60米，为双向6车道，绿化带80-100米，是厦门市环海风景旅游干道之一。', 24.45000000,
+        118.10000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (11, '胡里山炮台', '厦门市思明区', '胡里山炮台是中国洋务运动的产物，历史上被称为""八闽门户、天南锁钥""。',
+        'https://img1.qunarzz.com/travel/d4/1606/fe/7cdbdb6de7d5f79a.jpg_r_640x426x70_899395f0.jpg',
+        '胡里山炮台始建于清光绪二十年，是中国洋务运动的产物。炮台结构为半地堡式、半城垣式，具有欧洲和我国明清时期的建筑风格。',
+        24.43330000, 118.11670000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (12, '厦门植物园', '厦门市思明区', '厦门市园林植物园，俗称""万石植物园""，是福建省第一个植物园。',
+        'https://tr-osdcp.qunarzz.com/tr-osd-tr-space/img/c35810c58989c1a4cfdb813df19d59d4.jpg',
+        '厦门植物园始建于1960年，是集植物景观、自然景观、人文景观于一体的综合性植物园。园内引种栽培植物7000多种。',
+        24.45000000, 118.10000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (13, '集美学村', '厦门市集美区', '集美学村是陈嘉庚先生倾资创建的学村，包括集美大学、华侨大学等，建筑风格独特。',
+        'https://img1.qunarzz.com/travel/d4/1701/3a/3e7814360ba8b4b5.jpg_600x600x70_b58cb589.jpg',
+        '集美学村是集美各类学校及各种文化机构的总称，由著名爱国华侨领袖陈嘉庚先生于1913年始倾资创办，享誉海内外。',
+        24.56670000, 118.10000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (14, '三坊七巷', '福州市鼓楼区',
+        '三坊七巷是福州的历史文化街区，保存了大量明清时期的古建筑，是了解福州历史文化的重要场所。',
+        'https://p2.itc.cn/q_70/images01/20221010/9fa0f061e6494c46afc473adb34014c9.jpeg',
+        '三坊七巷起于晋，完善于唐五代，至明清鼎盛，古老的坊巷格局至今基本保留完整，是中国都市仅存的一块""里坊制度活化石""。',
+        26.07450000, 119.29650000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (15, '福州西湖公园', '福州市鼓楼区',
+        '福州西湖公园是福州保留最完整的一座古典园林，有1700多年的历史，是福州历史文化的见证。',
+        'https://so1.360tres.com/t0174e970f011190c7f.jpg',
+        '福州西湖公园位于福州市区西北部，至今有1700多年的历史，是福州保留最完整的一座古典园林。', 26.09000000,
+        119.28000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (16, '鼓山', '福州市晋安区', '鼓山是福州最著名的风景区之一，以涌泉寺和摩崖石刻闻名，是登山健身的好去处。',
+        'https://tr-osdcp.qunarzz.com/tr-osd-tr-space/img/7778bcc873b237ef76d3198c3fad5fd4.jpg_r_680x510x95_f81c5b68.jpg',
+        '鼓山位于福州市东郊，主峰海拔969米，是福州最著名的风景区之一。山上涌泉寺是福州五大禅林之一。', 26.08000000,
+        119.35000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (17, '福州国家森林公园', '福州市晋安区', '福州国家森林公园是福建省首家国家级森林公园，园内植被丰富，是天然氧吧。',
+        'https://youimg1.c-ctrip.com/target/0102p120005u5o5no2D27_W_10000_1200.jpg?proc=autoorient',
+        '福州国家森林公园原名福州树木园，创建于1960年2月，是福建省首家国家级森林公园，全国十大森林公园之一。', 26.15000000,
+        119.32000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (18, '于山', '福州市鼓楼区', '于山是福州三山之一，山上有白塔、戚公祠等历史古迹，是福州市民休闲的好去处。',
+        'https://youimg1.c-ctrip.com/target/100u13000000v3poe3713.jpg',
+        '于山位于福州市中心，是福州三山之一，海拔58.6米。山上有白塔、戚公祠、大士殿等历史古迹。', 26.08000000, 119.30000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (19, '乌山', '福州市鼓楼区', '乌山是福州三山之一，山上有乌塔、道山亭等古迹，是福州市民喜爱的登山健身场所。',
+        'https://img1.qunarzz.com/travel/d8/1507/4d/fc53070a9225fa.jpg_r_640x463x70_3df3e113.jpg',
+        '乌山位于福州市中心，是福州三山之一，海拔84米。山上有乌塔、道山亭、先薯亭等历史古迹。', 26.07000000, 119.29000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (20, '屏山', '福州市鼓楼区', '屏山是福州三山之一，山上有镇海楼，是福州的标志性建筑之一。',
+        'https://th.bing.com/th/id/OIP.345aSg79iTgj7cjPGafKAgHaDt?w=333&h=175&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '屏山位于福州市中心，是福州三山之一，海拔62米。山上有镇海楼，是福州的标志性建筑之一。', 26.09000000, 119.31000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (21, '林则徐纪念馆', '福州市鼓楼区', '林则徐纪念馆是为纪念民族英雄林则徐而建，展示了林则徐的生平事迹和爱国精神。',
+        'https://th.bing.com/th/id/OIP.JmuQCw4KvAhLh7cuLWBBNQHaEL?w=307&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '林则徐纪念馆位于福州市澳门路，是为纪念民族英雄林则徐而建。馆内展示了林则徐的生平事迹和爱国精神。', 26.07500000,
+        119.29500000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (22, '清源山', '泉州市丰泽区', '清源山是泉州十八景之一，以老君岩造像最为著名，是道教名山。',
+        'https://th.bing.com/th/id/OIP.aOnMZH_Cz-OQkMtWjc60MwHaEK?w=281&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '清源山位于泉州市北郊，海拔498米，是泉州十八景之一。山上有老君岩造像，是全国最大的道教石雕造像。', 24.95000000,
+        118.60000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (23, '开元寺', '泉州市鲤城区', '开元寺是福建省内规模最大的佛教寺院，寺内有东西双塔，是泉州的标志性建筑。',
+        'https://th.bing.com/th/id/OIP.cfmGEBy-o51FKGD0ZIHnSAHaE8?w=272&h=181&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '开元寺位于泉州市鲤城区西街，始建于唐垂拱二年，是福建省内规模最大的佛教寺院。寺内有东西双塔，是泉州的标志性建筑。',
+        24.91000000, 118.58000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (24, '崇武古城', '泉州市惠安县',
+        '崇武古城是中国现存最完整的丁字型石砌古城，是明洪武二十年江夏侯周德兴经略海防时为抵御倭寇所建。',
+        'https://th.bing.com/th/id/OIP.IXfTkE0jmksVd95c3UpWQwHaE6?w=235&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '崇武古城位于惠安县东南海滨，濒临台湾海峡，是中国现存最完整的丁字型石砌古城。古城始建于明洪武二十年。', 24.87000000,
+        118.92000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (25, '洛阳桥', '泉州市洛江区', '洛阳桥是中国现存最早的跨海梁式大石桥，是中国古代桥梁建筑的杰作。',
+        'https://th.bing.com/th/id/OIP.OQKBT2Ytss0E69fQ2Lx3QAHaE8?w=237&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '洛阳桥位于泉州市洛江区，是中国现存最早的跨海梁式大石桥，也是中国现存最早的跨海大桥。始建于北宋皇祐五年。',
+        24.95000000, 118.65000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (26, '安平桥', '泉州市晋江市', '安平桥是中国现存最长的古代石桥，有""天下无桥长此桥""的美誉。',
+        'https://th.bing.com/th/id/OIP.W7i9rOZMjbsqCyzpUZa0aQHaE8?w=202&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '安平桥位于晋江市安海镇，是中国现存最长的古代石桥，全长2255米，有""天下无桥长此桥""的美誉。始建于南宋绍兴八年。',
+        24.72000000, 118.48000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (27, '清净寺', '泉州市鲤城区', '清净寺是中国现存最古老的伊斯兰教寺，始建于北宋，是泉州海外交通史的重要见证。',
+        'data:image/webp;base64,UklGRoA4AABXRUJQVlA4IHQ4AACQ7gCdASqQAS0BPp1EnEqlo6KnJ/SMwOATiWduMTN5I9DKuKSI4HzMeC8+BybPnvXf6OZ1N+v4Xwa7Ln+Z4N/rP9b6CmMva+77/y/Qa97/xnn2zcfrvUC8yP/N48X4v/vewj5R//N5jf271G+mj+8vstoSnGHyU67azpSqAPxPMGlTd/O1MTdfkR8LS6bjMrWhLWuVQ2yn/qi6cEKW13i+azvZlGRGyyAFTQRELTI7qpHWA2FLgRhGxCfY7Kc9Tlg7uuW1SPkAjnvUNCdm3i4cDm22Mvmgdy9g8gE2fqhYjwRf5qB6GAAvvNAE13dKyIIVn+tk6/oq3C4w1a3mTYjmNeGUCLrqBNSwwpdrIuDqy8fw3sDu1qpxbaBmS4MLyqJT35EfM3/8ZdxqzBvld1iayYBodiVDkJtbtFvzQofZNx53Xd4HQSsfTqXrK3+/XZi7r5HsOFFoGanYzR3FRqb5ZQvgk8R4QJWKT8m5+DDNZ5zpRUs18eN1kti7Pq8L74ME0hI0DqIRKfsdz6nL2M12jMIzL91vXmkJgv/eHrwBzcvTk8x8fEj2TSOWTraaY256lUZsH8iPufUDPHk73Ec8EmuNIwtDttMbSjMP8Aqyqo2rLbVitjBaGdWp7GV7bvaJgz7dM+lbQqN5qnpco8y6ZWfM9wCU4e7L2ytu2K12ZpFgH5Ch9N7TYCgFvyR0tiEKZwERD/W305uuwLXfwzrM347o3lhO4kAQxk3UeHTAfOB8A1c3e5N6gLKgNFcGM/vgTrwAYm1Uira3poRr3pWzp4sl7ooRvEfOu222oyWqCcma99fFquP1itwENFCCfaHhqJpXaRkC6mlpytivT4MSOWgeundjxjdiz6lhelNzJR8zIYDDtnxbERzRtVFLrv94FP3Xhd3BKEJdJqp8l9UB/f/9bHtUSSfk4h0WJ++7B6jEYw/f7CYt47cqI74vgI9cc/v80+3vTwFX5jEIEPlRZgrNFjLA/pXZskFCiA6QFY1t3Fgbj6n8yCSCqURjnqt2X9OtUPwYFyKcpZrfDoqhp/92q8/Mc4QXX8Ks9e+VW4wYueqU5lRr9AMo5VSV0ZdwfWq5mtINKHxZkNuc0IjTom2wSZmGld7McR8Visn7mECXGgcoA/iOTg6tfZXnwkO8q0lnMQzmJjXw21XSfZ7lpCM6quXaOZP7Qi6PpnqrHvxl1lHFKqfaVhp+L/9OC8iKueHuiennmIOliJ7aCoT3xVCo3lG4Ngk9DlIyMKqrQtlZfVegzTriIs4QJokx/OSiEFeQ2AAa9ZVO37DOGEjIV5yP8RtPPTOcLqJKSzBou6B+x4jYyz7tgYu94JD4H99l3UjXxxNHD3EO2YkDnHsnev+O0rpLcSppq1bFBsQT6ydNcSWtZhpy//bWxr13upmR9W3L2tpQxZIz3woZ2+1Se1gashpaeG1d0qBdYnAKuVxMgQnZfEATgfdpASSwhNfH+Pu5ABNs5LBnW6mJ1Kz2WV1E2wziH8MGH3L1iztwmKXAoNt43V8r6tOfGwMGwn835gilW+CFi27f68KFG4dRlDjA0Wxf3IRbvYaEG2EwCWYmDZCrCa/+dn+on+eBOo9hToIc5u2xBqHOcUmSPjXdahe2sJRLN1Ecvsa+0fLjsL5VFis8aisXdn9JNi3QathOqG2VJW4ZPmDneYoF158ks0mFj5gui9b7AxouvAnOnKxPiaJNBsgvXGvefdtjn8NEacnw00jVmQFNnPyNyafXs4KD1zzuiVd3aphiejmY7zbaDpUlpxBZ9MefRS9gD1xAR3o7OD3daC3SsYJpEzDtCyvlXw6vxcyDOtz40Hnr3T5UBDVIiiY5B51Bt+JHuWgbnm+KUhp0WtohNQEH8msb7+1ZfSmWu/NYg8sYbUcxTT4ITQcSxZ8hkQKHdL/YU888WFNmTFWyyemaHqc32xqnnTuhJVUL1uvl+fF01b8TKUTiav36DNTMel1F1rZjHLXIPcHjyWbBapgSRUg8ZgX7mgmWMQjUTuoyD9nxeP4K3ng6gBZJGgRc+wPOuS31kuoyAIZ335G5LiG+d4ZS09WSHh3DhJFQYqIPo9rF81RuJL8t0KdJVLZu3XWMo1sa8GKUyft9H14Kr6q6KaPdUgf6gkiDiz11JUUXK7hFAuMZi1K0kkYqgtRf/I96dt6ttn4/FvDEO0YktVnPiWO77qkh8dmj1iwzvUisKMaITXRcXB7P0xnUrBzY0TPU8QR/PKLZ3p1hGEmZwk1zJh84rScvyKfLvAvXrxM27c+LXVjHTRjfJl+gvOFra4l24H9A0MzQfAVOPBT9Zz0eL+nL4uLRtLOzvXluEDUAB7eUussstKTiQrWhcwhLLL8SGn7FnklvLAuiBT5E5Dowja9WUGCBPaQsL2F9C+Qp7+3qgua+eFJ524EqY61qGuf+Rq8sYqZbQNVO5/o8ZJr70dq8pgjsXV3qsy9eBS7Bbg+tlpjIfkNoZmfg5TmKlvyHKz2OYcF5YlDQSFoM3ulVJyf0MyxZBWGJ3nlcx9nXBEJo0SVT0wedDz/WXWRAAL1HnAAA/vbVTpmjmQkDCUFwlv9vAyjMZsS4CImNQ0JAUY6yia4cfqJ5Yx27m3aNC9HmF9oGKsbr7Luh8Ch3LW7/lOG3EU4WWQW20xh/uQs95RrRDLNE0uWMJ5G8bF5FbSHxMkaOkBFvNhg0i53SRsaxuXM8VCbEU/sGVQ9fWjZMh/ahW7C7rohn9sTJGUJJbHy8Azm5rdvZZrwG0X2w13FN51trfiIuYBOfC3fyxFTeqt6mKPi+U9Ba6LAGs8HLpig1p5kNfjhzSmZjXFlhyk/TTRuYJ0t/Hl4StWtUrQqlt37vKBtkM5PWHSgVWrdqUwB8usP3MFz6xK+MICvhALCR6WoFyVc2fO6EypyZQkYOJ0fw5zBXPbB+cEnPHe/KZIc2GT/yfsfLTin6Okb4j6GfzW8mNeQrsEhqnHqYXzI67XlWFcD6GBkZFGGg7vVnftit2O2/6vB32/p9K8pdNKUM0W2fj+hR0dw9d2oDMPWZywrfzCvvTHVQOhsNYQ24g/nTCWX/LKVp7trzRHrDAX1e0iWs8RHSwnRzhU8w8CrmD0gqopdd1NSEKoehea8P+0TvXJBqbCR80UasjhrTYf6Sc2Q+mhGn6yesCV/eQ1mxTc/xyaIO7+485VNiL5ehcFl3xnCESRRhL+u3dvhxOjrYNq3b0qmd3z9/D1vvP8gpgVzdpLfDftTTPU09twp7DhTQF4088RfTm5l5W6myzC3snaLdZJsQUp3Q0MHhg+WygoNoeL0uBXUkfRbBKfUAa/xRNhX1xU6EhAP2703lg9D38jcKh5pHG+swMlqV2lKIo22rTFAbyAqekn/penIA6zOfB0TkID/9Ft4UaBJaEao9NpEBPlHWrPQAY1G6jg521LsClMF6wUtVCI9as35wHOyEcMYNTaRUOXa/WvM3wFW0X77uhMjF2pb6ABDuEp6QW8cmHa7YJIMxbLJl00SmwWQhgZrmQ3XFGWqvqZ/UuCA+l4sauVSFXHeEiIUdOtU4KZJ33xAmUo/zComnHW6xk/aOTn5tLoslkUtlKiRpQ0Bkh8L1AwSFG6mYdMW574sTH+S80zXMgZJ8WcCwYoZL16GSg8pVe35QXcQHqV4K/eet0u6xdKL9p7h+D3b3WkcBTOpxiaripQZUBtcWgvhcWnbEd6a+5Px+0cv9Su+wvZ/8Ei7p99UOOkCbSz1pk3SrDhtsuRuBjU8NM+cANPPdKmBxagFECxKPtnr+KQyvo7skkuMlgBklnCsytnb0mEdfzde3eAEgXmY+080x+0KyI8k3ldGS3bVJSrrmB5vybNDnKCmhePd7BxqnTPIBpWdra11FIq3yT8RshuLmE/+S9xWwtS9iPrkbutAzcSBt2JZuoEbLv1/uv5hsH/QdW6JTGaCwMtC1Ed29QCdNuPhVG0Hf1wMmTIvd8iMQcWGL8XOglIICTU6O6xbjiD6lgAzpRb6dy5SyO9SgNaq5I5t+Kc7jsLn5napvMtVGZYQ91az66WIpuCSILkzK6x6LlYdhQOB6rSjLD8VkhJx4ZsdCRMOaKuGD6OQIJSGfNASMh2ZrNHmSPylR1q+HKeG4CS9s4DURNEYm2AJR4LAf00VvjtcbHkrRIzJgh1WXEDzUWi4BIjHoRVVAcXj4MIALNEkM9pUOgP2LGDe5TMKVFGR5s9VGPzTUnj+nqjGuJSEtrc2etTf0NlhSXMGxUQmCVQ2j+DYEjffLYx2rrbDrxttXRpSVZPmmjdVWutT5S/yA0UurhEhjyeyD1/rAytki9uypKHUxd44EbpPNfbF1TgxTxfVcneDeO2EFJGrRhsIbXLQR357zkx/z7WpBvfRDES2v8vMcWMdJ13Xqv/OLkECSsQ4NXnFt+iLtR1DfiGZSyF9qqgeNlVN1HVPrQ3Qh6xnenDJ1RmrLuEnucc7I8AqDEtn/cmsJ4LmfgxAphCF8KFihHK/y90G+mPoO8+sM3HYjy/ebTMPxNyWNNpDXQ//Z7KOIoUPkZ2v0WQPnioIXdyWEfGxH7UFdQbTDt/me2yuIo6zRaQCmxCM/GEWOEOfJa9WBzPNPLTo2/hLIWRBQ4G5x07UIorbM272Yq4AY2WmVdQzzySRQp4d0n9lTvkguTJhl+tx4rvTXgMjhbocmjNEmeZ2E6N/FbbSmYvqOj+q29qvUi8c/mxxZhz7Wb9MaIrLxkJZyxnZNeR0jW1oYnIh8+gupR5lDc9qVErFaedZ0lvUGdltaBSiX6REZnxlWdW9DV5327g/oMDOe0vtQ3SNIqofdlT7ePtjASrWGefxa6GI5VjTo3weB5PkxTBGPp/ejw7vSFNnp7iZ4vIsR01uzm4Y1ByDUEENeip8v7oaXz46Atpffthx2rvQRte7iYA5UORATMugG1/oW6Q2Nxse9FHBuGoLTzQDkYa+DcT1+g8Us3Y6Fy1zfQeMffTFxlMdrPpFjBx08MSrmn15QdrLd++3lbg2fAfvRP1fEgQ38HDDdl1t7EKgKyQ1Qq9k5pl/O32jjxwwULGzw/GbKPVcHGP/Gny+IFD+1ryXOAm99Bz1/8IqkeBLbZmeyUIjLhNs6A3qcWtkdvXAAclE8+gIvc4F49BPTp7Klx2QAdSDqKE3nyG2/5Uu0duBoZJq43bZzCvNMro6M/kjZbE1WHbf3zC8HTCmMRtI9tCmCa9fptnWcMaiWlBwBV/Vf1S2yaYjZB+q2yx/emORaVdZVsUSzWoZk299Fot1cnpuQkT5Nf3bW0JrER/YTrUxVDMic0tr4Snq4yspCnVU8u0JXiKsojQqohCZ/8CemCGVxSmkF044cRHzj7Bq1zVxaDd3vd6hjYrEXFh+FOhFZguMuS/16sIHpXKKvUsd5cmOVynMAkPPtCWT/Svs9ht3dYci1V2xLr/o2KIYZosyA68gZ5jbaWY9PVvxYzZRgNizrW6Hw5fmJQYUPEJhFeRvmwvwHqigGJsMVa0bbYCXO5z6ZRiD/deELZ/WqaxZ3n2W4TuiswDyKLYc696Dm+xJFN6R2fKw+1/FsoEI4KedDAe68tgAM4epvAm1rZIHj2Gp+ts2SFoUXhLFMrRnU0xdZKDKwuAQryEc9ouuRzIYgK3XN3mDIKLIECETBqbjS1Zy4siWMkleLdDG8ZOvvYDYXo1fSwV5zNRO8Vit3ZjIuW4tID/F+p29WXOskDG6iflEsLbpJLhZwFTtkS0wCSUta5XkXcFHD8qaUz0gp+LO7xcceEvUzHq2fdaZHM88wutrXbvBnz/pLHp/rrjPnl562qazHm/5GtWoIwU8+z5X90covzpFRwBS3EWyl8wUQyPyEhtOGiVYWdTLiqRtKp0WjtH25dl2iD27OQC5raLKoGs7liibUFZxcbNbM+8vjMB6E3znM0ucD7CEYuVpThYWwhSJdw4Ri7fFOM2RwsY8hxw5WEKXF98WpdbZZ/nZpw5J1thRiU24iJPm2FrNKj/fWi/g7/9DZ87ARDFCsbcVV3USCjrkndsTjR2nFS9/xm9wLjaMcVDheaHjdcLvszoCWQ5UNQJHXT8rIE73iDr5174MXTDh53WM1VVNGMHeygB7p7zn3LxduxZrYtJOK5jRQ9/4z8p8qbtZZ7XZzz3zrnzkRlxrIro3APvInbiCi3S7My7WhMuuRO4RsTxfGvARvUC7zk9A0MtsfNLDjCPDYRyvUi4/CzaP2TuV0KFPoitehTDcPPfm89kxLYzxfn4e6nSqmPSDkBT0pCwSswF51qs5rcg65JVMJbfnHbzQH6fh79Y+NCWo+4/d+9Wxl+RkpZy4f2JMbzDudau0Bc+SxF0hUF/aZGOKDzRz1QdsaPO851wS2cgEqYuEOlr3zmWOn5iker6IAUYCvzbiYiRhyS7tDScnUUTwOB7S09bS2jWoCZMLer6/PGV67tmfXUe6+Wa2D7U+z8YMYOPiqAb93RfSv2QQw/Vfc42YB+FcICZ5RwYnfLJXoWYobPhKYgVI3Ek4tSC46N6h3OPTN49KhiLf4HGIH93HhDTPvn4rwKTeYMEbmm4zl9xk3dfTMdv19CQhXkkHIbTRzczcbf2bCMb2mPggWUsPWI/ODBA/4qCvlrrLtdjvyGT92yNZSAnldtybFox086d5yx0AztV+jjG4T7EOt+I1y3w/6XCNlw3KRzqF+ZZMXE4dH1pFjOci3TlyNSJ1BXGK2FPkB+LtgsampdAWqDDqFhuzOeuQ2aelNUZDz+x/pUvkdi5HCiHEt3LnsuPesmaZu36y2Y/7u/rXVTtmvxAiCWJqKpepHVzZNJbtEOkdg5TQ11aSOYueJ8Rqk4XC5e2cwLtPq58cBNQs9ruQR3a7ZaopIjvaIKVQy9oAgNBvsMTmU94dvMZ1ndpCcSSjpymsAjMcG4ju3tQj5vJ7DFsHQzRLjSR4Ewq3XDKkxHtNzRcswQi/DEUpYhltX7hwZ6PjtYzBU4foxIp6nqP3t8KkMSqthtHBoHhasl3pOLEH3R7vF+2LV7x69HCnhht8HVn+M9FIeaFhlkzvMb5rv3jZt7PDJhJO66IMMNBD1oD1OaLtobLEdO0dStj4KuJbzBr8qHAxy68wSp6AerMci4oup5y/Yl/rh/uHGjJxDGAX8h90zI1UohMYh5+G5wDxALEXnDoJCvgYTtso9ZJn/4zellYqjsrlqpnZ5UKbCpv6PfLU3zrekthiLG5stge/U0kSwrDO7nlSUISsgtTfR97VmWTQObGhsunXBLUY4JBlQPoXXHitnLZWoDDJ3NxRKYDgDtFMiw73puNAFuR1EI+o80np6CQNIfRMpVORSfg84S/tktQSWDEj84Qv3QUp3u5q6pe9Att+UM1VAvYHLP32XPieXX6QGlaSPxDCuAnvkmu6W1b44NFdmIanr0KbcwbG2RZk9/gzKRBNYxE19Ff8icQ/i2zPJkAnwozUAmL/4tF5da5o68e4jZs1QTcvJlG1ferSanA9P7Uc4mDtYbkUJLhMEADto3SBNzwp5vK2npTF9fISuEbhXl278OtEI8xRgY5prTFQ2eKCvJdhTagFTvMcNJ09L/ZZOT/2+qCBrJKzoJKOAaaAwTQvKH2R4T9rNRz/inf8/mx9DnI5HK3SrZDtmOT2D00UouUBvmBFaJ8faulHZxV7+nIta7z9B73CR+Kxjyw5BGhyxaJ3ZSgm8edEDaZ9b/l0eWtYCz5wBvfGbhUX09IO17GbUqSicFyZSZyz24wYK/r4gDItMdBQWHGRbhgjW6A0aOykB4VAUc2NPgyqbRLlQNDGrTgHd4g1fEKZ0K9OgDSNq59Al+6w02Ral1+8/xd0WzwKsYBCYQpLbAki7ZHvVLGavqnQy/806sLB8fKMB77VFjbHzj4/fyEC8eOfZBZiY11oRBP17J/ukG8IWR1CGqkW15tSM/7mV5iA/VipXXtmU/oML7LjnXw/fMZtSiLuzhMjKO1LpLXSyS2vGHBeDDlwQ0Thd2eG9Jvg662eBB11bs+cB9491tvmbie7ewN9R3PRdvonI+Y+hjdIPcCulx8aW9L7K89UwmB/QUo58ICmpvyAb0zVN2BUNSpgy7A0tjCEL5u5YRDtd2QB9wEGt7X7h7ZTxxJul/+xGsYN6ptCdHCRcz97VvP8W0E0/s8KvFYppNRgeBQyycY/v10MBkSVUvnnAgnpY2V3WMwXwaQS2FQ6AiD3bUZVEcCwHsAw7ZDZMCeBps/3AKwcVE59pRm+BjQZ8oEhglTvRDtDdG0eStuFiGxtpQ0DpJppP24GIoIvnJB9/2wDLcotO3Vm2LACymMVO45ljNKPV9yVIW9eMaJ8xE1TM6Q1NLsgP2SxsmL09oy8r2eWruGt9+MCmVyvyReUTnJ3/cw5tEB3o1twRAlfFSuMDRPi+FJWjh6fDycLlIbdXzmGX3v3HDswyjyRAO5Jtk2Hc3X5mFARvW2n0NPBQP1GFWgmQcOszS7TzSqUfRNMV12SFnbWqYalePjHtl+r2x5BFehC7pm1SOJ8qY3QTmxEqILX9BSsPdwjIqYVbS6V/G4lhIpul8/k/4RidEtslU+0n5QmRS4CEBF7AakgheD3FvkS/jGX7e7SCfoBmY4vXtdSYG0djK6VJqTZ+iQR3WGmrkUR7SykRzVzmgl4/AHLcCQ4KWjosw/eJlWR/A2wcI3mQ9Qe1//mbXO2pnXlVdp0uzwilTQ8DkdCfshu90w5sDaav8PVPnqFAPmWn34aun5ypQxZ44OoSWMcyReAeOiMal3TMKt6OpWc3qdh0qazneTtYcedrwaBaxCWCou0S+36PLM6Tjvf8tuqeR9XrIAHrP1wKnfdvP8XYT2MlitI4Kp6CObyef/3FlmngOp6N9UAqA0wlNSmAjmduTlxW+ESlHzIj8QPWMfqxDUkwlUpOF/EelxpPSVilnq+CpNGIIvgeiYUw71N7drZbzYNIrAPMzPSA9YkQ5MOmlEOWQVZxPNyfmQ3sGH8Lv8ABsN4yZDUx2ggbk/dLJDGYIzm07YX52rB/v5o4cZthyj6jri2Q3z0LnZysZ2Q25CAi0RGBcaJshNMjRq/gtfuExP5DF9p2WG3+2BgpOpP6FKBUF0zxUAJ0jNR63lSeff1ETfdccVd/+k31z+ZK4to3zqTp3ngzG/D3iTjlzQqxSWHfSrtMkBRTzoAJth5tBezPiPTO8pAu62XuAuwYwzWhXJ6qXPTTtCSEeNzg6Z/aH7hEzzySG6jlr9AWKeA9kP7m7bjwgE9uYlqGyvxqZltt+uxrPi/Cyf3CAsQNTSTZXeuktuf9XeCdbI3xjaDnM9whqKjQoYBMKqlgsYSfFBNWtwfMn4g060ykRpMaMyQCI3aFtvAIK8CRg1C8D0kglelGGsDzYcSFNdpsZ48nZVMJrP9ZmoRQcwf11M62VtarCt0NNe7ztyNlAdlxkJt271uODKHUU77+uGjkATGMJk4r1o4ap8e3K1GLnPgyP2H3/O+r2OGd7q+RGCSkeR89OA5VsTbF2EJAAAIoBA9GSIpPrEJjN6NdFT0g7nyZuA6jZ5hozjEwChFeoFIzNZfBLrgUKfX6zY3yhl72zJOJ/vl0U9yHjiOifC+FFewNRyV2MlgbSZCHyo4qJll5FK9w/hSx4LDECYOpyLAvrCKBEQs8mBeUdfeTylqqVI+78cRK0fiQhksQTba9ENRSwSCherpEfu+1tCckF7+KmPxQAvXjK6/LN4A31FN/tBgcydy82mcmGcaPFxNU94by3kH9trO3E0l37pz8fVFYNQfY+pnzisIge3I2G3raboXJxMtXpDktuG+CPpP4MsoBGMiMscmzKempSxSp8NcppLhA8uB4vJIVFtRA+XD7fOpXzJc1krqqslGb5rs6oFmV88niotJwV3Itu4tof1HkWiPOwDWzyX2RREpwInTwek3Q6Kc80uYMhaj1JUeR2BvB1KvjRlQ7iNl9j3U5i/S5jbQDYmJQkDYxsaBnvk2ttJBD4xyOMzu/wr1AB0mAlttrW5Ni510EFl11OAnp/IemHBxf7UaNfvpMqFZGGo6okd6qH17DcU1V00xpnpOuJ7C7LiMI3Xl/mNtl1Y8noKRBTk2FiNTbly8hyxvZtEmyN1hxifTJIBC/+75OGw1sB4AGxKUsYNtxDAm19grDpprozviANwx8XrKy0VgL2rReYQUwwuSxdGENQDWRTDWH4HNQj8M52F/+XZ2uMDvZb4tY/I/heuklTkcasmH9dvOs0/YboGgjcnX2SbqVDt8QWCj2ls7L3ydvefTLnOILWhluhZWWhs9GUuXlCbAvtT9bmIR7VGRqyStW+ZN8W0U2duq1SrSZAwK1UT1tzr1EHz/zSGe2sk8gdrK0db8bIG6fmQ7bfKcxqfdoP+n9fypcaKf4OPntXFIk4Hu7asgSWDZZkeCPzf6h86jtnQy+9WdAEnr/7HSj+qXs4NCIbFPpw3OzT0Z1ofga1yn8RcyMXFYqlpI3tngMbTV3OytvUH3kYFpK7EFQdYFU3YL/4XbnK1bRQ+XJA20x2J/WK/MCW9VzcApcrO8MohkcEXbAeKASUgdwJSt1S0uCi8l4/0YCj9irs2qdcxXGaQbLrCuKCepHDmi0V6yyxhC72K5SwEK2cqmt0yv3C3N1Gwv6A4LMMROBMjk8Xg9DGr27m6JxxP1tltst3C7NqfsqfSnIHcJiUSzU0AkcQPx6si84oxHZYHWeJq6ULPiZtBSvvs2+Q0556nzgA1Z1kUhsWammmxMQ92/EAMSbFYFxnOhFYMT5UNtK1WgD7FQ1lV2keIuh8GsSDwDRH6XW/WCr307+OKQ5KC9MkroXsL6/X+lfmi+bJ+kXZjyeM5Kt1m8XWYATbCUIZP/1km0VYOtOKeR0TfFotrlGr08UkplDhqt+d6XnJ6+35tdV3afT0/jRpaWVeLO4KYBK5kiWghNpmBEe6NSNix4rEQ0RwXZiUPgurSm2cx8LAICTJ6blNLxVHe45HYnmDwaNgOZlwba6lgzIZ0bPo1nO4DJu1fuCmiVSJym7SamUV+zIE/HdvK3CDWYltpZNI5f914Y/NJyWikWXOWMfcn0v4Ye2eW/0M/6UeEpMuezZWnyWuvLA+y4iPnaAeeFd5fybp5cLy0zLcfTVGbi6TypgWGNimHXxcO99SE9tw5ndfa7GgUO6avthtNy3fN/Tdn25YMHy7kMTDJZ3aTBMe0+sjWKPynM4kCAc+QWEFMy3ytcQehgiNx9nNu3UTBTdDPDRJEE4Ja3ioN1mURbmjKOL7G2hYxCRfDFcOV+4x1u9vq0/xU5WrigXu7IDpxexHSWHScXatoxDK31YJwQ+cmyRJfD9lNJEHgovc09YBrZu43y3hca70+PDMm0fJi6WUkD1EOmgmqA1S1uPU4n2FyEZpzJGVugOQAGwg50mLkHV7+XLir/y1sx1IIzuOjPXegj9xkcZpKzT913GhytBqOzj9VKYaxmTD/jXr5v1poS6OFkbx6XdvQzMv4SpJhwxBQMCl/fHE9LVpbRzEs7XgfHSdF0fa/ENro7ZcvJ9J9KxrJd0lZu3Ru2kn97EoMlhXX5iu4zOUlehuwI1SETzIKWVwl76a87Cje0kLx3nJ41Oc7eW+ufDv93vSBjIBpAM9p5xhGGqJjkiJqPUOx9BmyAcN/1xnvtVqChK8jz4rL26I7TKIOMVeQDAhsPmVkKgbF1EEfRLjEzrQLb2WQHdldFy9ZBA/mBqM2E2R/30lLkMWJdObg4FsgQWICQl7zmaxAdMUDe/j97oSZVMhB/sUKfNzqf4a0TADwciCrGh8UgSVmShyTtmJ/6bg6L4wQPk13CYJdeICgWlKXEJrDI2jW9qQKPpI14Vw+uV3lvIDMU79gOdCZwj7+Ic+mPYoX31U/KwFQ1BBYmC/IWrEHnYfrbSiILIl3IcvRQWyGsjIqlkNwqTz1ACsovHZFNe4w6ViLcifvOI/N7cT95NnJM44Or53Klywrq39ZUh9li4gDd6JYRXtAmn5EQnrfVGggU06h/wYECU0PMgEchYunpXkvU3ndw27azX/bfu92kjdSWCEEpGLHi3BngQqDa2Hg8SZsZ/IYEwBkxJpWc3JDfS46+Bhy2Wwts1ABZoljiqeegMhXLB038eN9i0tf5P/7VsSLdZMNI6hI5uVGLyDwuvRMbqoy449zwvhkvLOZurg8WazrROIRT2icZMlGmfDhM/YEKVm7fQ9ndK/TXj2tq8mgDIdDexVkseS05kcaKV8qxCpo3joIvnKYU7EBUnBmTaCN3/4yli9zYAVsfrGy1koN8UtYPncYXOv9JCnNCD9B/eyf86FfwJHtXX1aq5MIbLPCsTTzKrmCkBeBM3DM0PsZx05v5XvomGERKJlhmro3+FTuM8kbJ6cXrYbc7VgOPPJsMivrsNO8/BaHHnDQ1s7ciGqAe+gZ4cHA0rmfIHg7tE7IjOIzWNTjBSSIpyjDnoiafu53Z1evkzBl+M/YJv6rVh01Wq1/Rr7ze61bdOjLfYS2zjfmCm29ifwaT/6J+zW361vTMs1KC4+XOIhHHjwsH34CirudIZFvNcZf4nncWtfurNepIznIbz4TqGyNZ5z7Rhkvbxle9DZckSTjTnqixpD59TJgKq32wWTFj4avcyRGSF6BUbpKaGHbS33immGKDl7sMgZBChiajYsZyhW70kPDuUxBVD1eW+tTn2mIi84u+g8xeJQrhZrZ0MsA4fygXmQglWrNflWF4duxQxp3br3sdylkQGtnERbM+y6fyuYHYUIbhlvVb5S43/mI7+piW1/rtze6Yqu28TzqYmr4PMhbDKIYPeD4ZbpI0pTWHX/OCSfwI+IW0qAMVmAVR/ITIEZExvyGDQmDh9iyo0112FBo3guCQDupKufXUjcYiyPGDVetfdyD1dVNeE7HMRXXifwt3EnRCYELYLy71Sbnn65AmvT8zBL22BctzdwwFAQPwooT3XXgU5saGSbDBFbFNIjmQa9UMfuXR6FT+gwvojMygYoLK5RJROyLhTVbK4MM3R1cSPRI3orpv5wou2VdZbzOvGRXRQBMcHhnPCCSe6ji4iAm9eKkqsrWVEQPBskNwmS4eJUhcRHz8VGCPrUr+TSd3oVvdOnlIsmIO3f56U63LAIYE8/fRiGlHArfaXAFZf0cvgUdKTttOFb3iBayKKZXgFR13XVjSUb0kP7serY/0yq1Q5cFyr070HIsOWzx01HbyyeOBWZfvQzwqzPS76nLp4HXFPr+R2OYYwouh++D7MZ8xpyedc4lwDWQZnQB0uA+tbOsaHYJLED6kLrMl9h8Z8hvckUjTlwh15Bg65/mgZpMiUpPnit+zUP57+majOJjCt3Jmz2gQgfaQPKnPjHqA81dqVATupHUTSPjHxIYGMV7ezHeRiWtbaXLL0xDm9eJJckdFVRNYwC6wcviJ7M8br68gHXgO/YnvpLdL5z1lUGME3KsipeGLIc7nEI/27F/qY0DIItH81ph9lmoh+ejXwxraXS13TZmZk+ChVpsKZQjgELcceGlgQbLTA+nSmvLwtwml+UZW1Htl3HfeOBriE40RvaLcfnJFAKabXL1qSyem/N9Z8syUqW43ZcnmfVmNnooK6kFQ7mTDU0P3Ogd4/Xec3HCe1NaKiJywjlOCaCROmno4TGkFrGC6WsweGCtghZn7Ey2UhYR+iW2XN1YwTU5HrXBctfLZ3UUB7BoO7hFmXW58KhtnFyMyVXnf/dr0LvBhMBWGtUZ0yRiUlLEEmnNgz3XHp04fYQQf0YW20Ax96dq9v7pXe+4zAaPwRbLBKzF+d0tATF/M+WSVPgW4dnnoUN5ihxnClziJ+bMChhpqaiSHuuTcef2MjU8qZ10lyaApJSllLhQJ4ToAPRe7SOdi0fkL6WYBRqXyW9rcG3fcGRfWRSZu75TgYQZi5Ul8c4u51J0uPqrai2PAlGqSNGN3uX/4QvT9U5C5sdXB9bOXAXOVjFb2r220pVmkVhId5yL2T18VXDyMPW1qoiOXzh4r0pmo4t8smQCqPPK0Kkh2pr3O3x4Kkk1dUaupr+OHEy2XfMB+ZatafsKmly0kaeIGC2VR9/SkzilgqfEbWof1kGWqTxDLZE+roA4FdaofuTfljjQU2urdTG3W78pKUiprnegF80boCfuukMFJ/ef0MXNUHsj3ych9qXlduBEabEytUiXrqS2fYLC1tZFrZ8RVRQVa0Po47rCSyA9gXJYcS9eDJTHGKloYwRZZh99yeCzBCMh3r0tU0DaRtiXCMaUkUjavO5zCvYUXiO+HJnbiHWTOVQr6NeEthtzEuz0H95jE9wxCfcKVlsnRrQRTRDUUIioKTjXgnFAV4ukPrApdaAiVQhy4BpjvZWwcwDqTWQLy4HSQMr4p8ADEUXXuEhvZypj9Swx5OplHIlEHhlJ+Rqwx33/6Q5F4j48HkmgufNgAiONodq7aOtQfcBQa3a3XggwKsdcGTehl9lz+NNPoT8nlr0AUVlnirzIxlXy6klliQXlO6XKJRds4tbPuZOwNScj5iHso6wOAMXsk/mi37r82htIJppD1W2SqZy7cdLDyw9/mgDFhY9lPYqpmnqp/uAEt6YNuvRVasRIdFP+UL3f2zJZv088bSnMFRtTW0HnILeUrLdI3obvDFEdE0ZCQ/glsLCN/6LilvfTcsWq+o2cQ7mMX9JpWZYDSbB+b9cVvGMPyIcWwTRS9ecbmbLlGehxchFyYmlTSE2ydu/im/j/pvG5pwQwxErrFtolsfunraOnz6FgBjALogtxZyLKXmlPJhj613OZMvb+hFrwI59LhLGtyXt0szC01PBZEqW+BjCueo96OCunNXCSYTFmupvJwGAFEXb3b6TkG+tVAl/QiR+pMR9jpD6FavNSAO+bvpZi7aFtkS5UuxfM1Fv3EcXgGedcd0S3GBFJfCJNhmGwPduOiy8omzYCo7kTRQx5L6Kjlz++85djcqqij7jXB4JAVX7+OUZlbm4BftZ5OX1Xd4t+vEWlRDvkxW2xDRPAr9LRQVdWtkGhLnFRPvIkIkNkO+UUClWe5SYPqv5kU+rWfTQ0OTUNWYRuVbvQycYdgDCG9uv1rw2mu5Ih/yqmVIUkTyzQxv4/dbZ3qGK1/F1NJqJT9yUUR+QGlpZr2oIdMAO1kd5MZEuaUuenJdI81MS/ZRZV4M279nHp0OlRzpmsdEvujnfbwEt+mI+jYGG7vDHkTOh+XoP9uo+TMs2GwLmb99ilnJ30oPeABWA1HQqAAqecbcKL3YskJvKYW/z8wMLFwrMWVIQOhe4YWJLONMxdzwiSbXlKi1NMmj7S4V1/WMBELyppxT0EToqKsDXxr2Y+y347VMfA+ICYjeEXOirHFjOVA8O5h908pFpLCPOjtfZmRTh7ohLa0pEGL23R/SINGNRVzEmCnIpsnxypjPfNm6oIvz9kdV1y/iao/WrOylXy4EtrKrOMjvDr0WifqTw1Y7FdJeD4SYQPwLJfoPHXrbY5PTeeGDn7JwC+/CQH3suQaIwvWF58L1N1dHP6vYaopik39z70qhQB4yTOXL6YxYTBdJq/xTGuOK1cqN4XKdnU8m4SAMzqnA0qBOjSVDPvTfkDPsEW1clDbFkGxUYKxykejpW1AV5TjuBMovIkJAoqzSgOmKZxwSAEh9ia0uxOronu8ws7QDANrmV/VmxCSp2Mb4CudTyCwyvsHGifWvqXIUKX2CLNPp20S6YNkWk+ZHvR5FOGUpKsbbUhvsYoBEmp0kzml9GgZD1nu7S6ekOPKnnhX0wVS2m9WR0vrGFl9S7D2cqjEkongc9qUXcfwrua8b1GsRTqdWTgjw05NlMSpvTccMKRJ/ptdKhC2osF42obKdd3q19IiJoMTLCKsWFow+DvEMAhMsjd7bcVZddMkanRNvRvJto3/J7mrpWDgrYw98l15UfcqOsO6Itd9TEErKchPpwnmjlLcsO1/oGbxRh6I445zhcIXjwLmfExpIE3BRoRNpiDUm0zsnpiI5b8V/IK0K9rCkg958kCAAJWN2C7GZ7sC89V0bpkjgURmCbrXNGwECYHzZNZDgKDymX+R5k4OHRQ/UQfSPDTPDlDmnonzQTRc/A7NCWbU81MVyFtxGVpaBDupuLf6yUYCcV+grgd63kgIH1wc7Wigsrv/XQ0z8XqcpHvvRg4mqCG/G9EDVzZeQ0i2vehvVz1H9y/7l3GHWPq+suICq4JgZgdkvvdQBlLN42ohqC77wyp/RsDWR3yzG3mSqXmCl736Dz9mZPoltZE8wLesyYvcw9+a0ppljy6Y9sCbfmI20Kq7qTVsoFz3Mb6JIr6cywhUHdHCCcehGnkHT+0RJ/IIf0I9f4HVAKvP9jZ1HVkNTqkYOvWsGZGuk9VM96JavxUty1jQKOtt+ULclLfRNn4EeQ7FeaUkGU3WZWT0dO38OwoBvMDhrY2Lw33vccAcUudkrxelIfatSp2se4zUrvPpi9OzccWqXfHFqT4NH3x8RDwKmOVQM0pMu+G7LBAZrf7EUmQtHhyO+ZGHeYGGvdOUvOdwgETDqhUQoysXF/yrCokkPnS3LAfJQLoAKxKd4rk+sZIQYifcWgTZ/tx7NzuY8FUPcP+w4Cut5G1y6kRfP0dgNgeyzoobweQdVDYgDzHnRTwe8afVHPi+UY/3oloKKCycrd9I6lVkjnGX8QKv8d/z/ZoTZCYf2pMWTOyAR11cOqo/Z5tRxSB5n7lfrMZpXcJBca2NPVbHFPZA/ip1jCwd+lMyncAn5WtCLfnrDkgb9XBwskvE6M4RMjCT1Gxz4BxFzUI74VstINK07CkkeFQgFVqKBIS1pzmVUGOWwRMMG81P2cjAgzVpjHTJ4CSd/Ph9jPj5u0m8hfM0t2TJn7BYrymK6/SMd0tB/By3Edr7aU2Wdc07+YUSjLhFYWZEmg3vb9M/sjxWW/tpPsjr0zfU2gncS/lSyK45jlP4mMDM0vzwKOhtmzjo9Rb+61YIWfsGq/bfxnMw6hYfoQ4xeDoukkMl+ZKnlBz32iyamNjVsW92qONbBFw6FI1Inv0y/na5Gka2KVqZuQnPVbGvNmp6U3U9fqLSQYJlyEACAmBe8i8cTyPN27HOme/09dCPzB7Me/sxxfdl8c2F3BUP/ZQQndM97M/Wx/CUfp/aBiULT14HDrEtlIHUqzxDdTgAgilRydBtN8M9/3v0CyNC5vfrxpKdcYyM+39lUmDfon5Alp1OVeLqjCsVlgZwcwLuJCIbI+aFqLzne6qDePt/c0D3SS5Nz/qZR2ARKP4bQ0pREE4uHOOxpllCsXbj5JbZlAWoSx6WzsFRIVGq6h0t/vVnJX0c3/9D6blBe+wsmA4hOsx1mMlxBpWESsW31zQKF7jAat0dAgqaf99+LJkCbTk8TPgY9bZ1wB1CTcbfLYGGzO8PrRDFa01oFHQE9nCR+xw+feIhqHYyURw2pOfCXUeKVSS6gy1jULbVgFgTKxDmv76OYbQw6SWTJMYZHfVTkTXE6kOLaTk7wYlm/K9qYY++r3D2SuD9ETv6yJlqZotJjfzrNk/F/BBrZKKP+0h91zK7UtP+5zwPFHY+O6EKxhSi8HllzR+WYmN/HV+VInDNRN/7598r1sVRx10qIan1uP/33EFc3UwQui2Bbv7RFS7yh/sRVqnaAKyS9nPxWCgz6z/lDobBD4AF8IAaqYwWRytOKAynIxJGtLbJxRj9s+YdfNejeyIZsOPe12Pjz0+8kTOps66h5xfGdkht5ihpgwwDkK0xsM7MMrIqzRk/M6Fmmngz6FWE8gBD5IvEJC5X99O/JU5O/2D8LvT9F3apeXcIbyIXcpbI87cAWKA7K4oRskEDYILaIy+ayc3zKpPHbRIxNKWERqcfnmiT7Wyg64wXUnP1Ddb1XmC2/tZ7ITT2DejyjDbZG5qDjRI3do7DbJtD5tcHsOF3y1H6CBj/7grUMoQi3NY1HiXacQgknfC7pqxpgroDSxjY26LlCBSsPg1HA2+XqprrIYuMYDSsxXZ62OHkt8V5hPkj2/KKRI/+4SLf7O1otkIaid+zaH3YKKQLHCkmXByb3ykzJ7i9QA7WWXslr/XUbxFzyQREMNYlt9vnTcbInY4hFR+q0HE1bCfUaONO+iKq9yJvwJO53u59klf31XIKQwY2U5m3caYDCD6AA702i4S5Kc9na8cxvejf1bwgwY0OyrKmPYGrC1AyTfTUTXOl0YAPYtMFtIRXvTzQiUlPLcNQ8PbwHVKSqbSLFrL2n/LE/Wuaf8JuErRmtVc0vKT0i1kOEdY3ghadilaWyGZ3js8yTJUUk42xXHfUk6mzpH1UYKlDN1+Haw1IyqMTM5ji7lPQ1JhP47g7yCXgNFlbxR95NS2S6dGJKlTLsntmJzUsuy/EmvI39jYUiWyIxs76LO1SrY2ONIprhsFx4xKfFlkXzMohswWzwIRiflDCfungaeK2Ap9SyATM6Rs2C/PNaqgNWXgz4IDrhFdcOji22BXE7/4g979qvlntm1aQb6aIaG7c5HTnG1B4xuTPiZUuAtkZ/jNaFiimCZYKSQauiDFM7ZgFoPTSIh/pqYMBtAhlvk98ZPHKeUzCKFYDh6XbbsxlpAyD6IooC0SE3TyKDMxr2pT3jrKihQHZ7utyTLKyh9HiADGdyVN1OFUd83VTSpBz5cE/yIGnowSl4HfaFi6ilX8y0Zf7L64t3H00WgMYNszDw0uwl4qfy4p+aXXh9KtBnDr63UCvDp2XSatqnjhy+q09qxiw6z+9wR0n4X5TK8gDAXoB/iO1DWQm3UpWhHDtDrfw8GsX3pXhbUASG+8QeJ6RVAVylB/wH3VsCetIAebQYMFGcPcIUW8/A//S3B52D5xVbhmDRXNCxNI8gloR43e11KyvQNTjcNVqDYN96w9hAIwbKS4H4j0uVBcXIT6DjlpsHfgsc3E4CWzTdHPaSvm3RDsqO58gMItOOOJv3U1I87WelychwYw0JRsNwH2Wn1QuElLH/xdDpUfVFKXslkMuNqc28OTfqKXds7JBXojntXnletDhh3P5YpeJIS1I53ZD3z6OGnXXhBOtUbomLZ0vNpbLQgZX740QJVaoolnsCFWgIdRGeYIWXa7O364wCcTPNZC92QFHBoVYiu61E0EM6lMoeoe0vreexT8FeSfeoxbCqvFKe5BBoYIwE+qRaQS1hHhjE4FOzeVxXQlBfaNpSYNtucesBh/tI5ggPlsg7ZyyHMPjNHVJhRBQUC47PIRQDqv87TqcL068CcMocACqWns3GFcGgFiAA',
+        '清净寺位于泉州市鲤城区涂门街，是中国现存最古老的伊斯兰教寺，始建于北宋大中祥符二年，是泉州海外交通史的重要见证。',
+        24.91000000, 118.58000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (28, '九日山', '泉州市南安市', '九日山以""山中无石不刻字""闻名，山上有大量摩崖石刻，是研究海外交通史的重要资料。',
+        'https://th.bing.com/th/id/OIP.0yj18PhvJunYLKDQQHWAWwHaFj?w=262&h=197&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '九日山位于南安市丰州镇，以""山中无石不刻字""闻名，山上有大量摩崖石刻，是研究海外交通史的重要资料。', 24.95000000,
+        118.55000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (29, '蔡氏古民居', '泉州市南安市', '蔡氏古民居是典型的闽南红砖建筑群，是研究闽南建筑文化的重要实物资料。',
+        'data:image/webp;base64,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',
+        '蔡氏古民居位于南安市官桥镇，是典型的闽南红砖建筑群，始建于清同治年间，是研究闽南建筑文化的重要实物资料。',
+        24.85000000, 118.50000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (30, '云水谣', '漳州市南靖县', '云水谣是一个历史悠久的古老村落，村中有幽长古道、百年老榕、神奇土楼，还有那灵山碧水。',
+        'https://th.bing.com/th/id/OIP.iwM7KjDbbugJighWMIdfdQHaFj?w=203&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '云水谣原名长教，位于南靖县境内，是一个历史悠久的古老村落。村中有幽长古道、百年老榕、神奇土楼，还有那灵山碧水。',
+        24.65000000, 117.35000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (31, '南靖土楼', '漳州市南靖县', '南靖土楼是福建土楼的代表，以其独特的建筑风格和深厚的文化内涵而闻名。',
+        'https://th.bing.com/th/id/OIP.w9oKcipatGLgyRiHY16lcwHaFP?w=256&h=181&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '南靖土楼是福建土楼的代表，以其独特的建筑风格和深厚的文化内涵而闻名。主要分布在书洋、梅林、奎洋等乡镇。',
+        24.65000000, 117.35000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (32, '火山岛', '漳州市漳浦县', '火山岛是中国唯一的滨海火山地质地貌风景旅游区，有""海上兵马俑""之称。',
+        'https://th.bing.com/th/id/OIP.6HXU06dSJcHlY30NOQuxhgHaEK?w=262&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '火山岛位于漳浦县前亭镇，是中国唯一的滨海火山地质地貌风景旅游区。岛上有140万根柱状节理玄武岩，有""海上兵马俑""之称。',
+        24.20000000, 117.85000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (33, '东山岛', '漳州市东山县', '东山岛是福建省第二大岛，有""东方夏威夷""之称，是著名的海滨旅游胜地。',
+        'https://th.bing.com/th/id/OIP.JPKvWs1vPmEXiefWbnJ3awHaFj?w=193&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '东山岛位于福建省南部沿海，是福建省第二大岛。岛上有风动石、关帝庙、马銮湾等著名景点，是著名的海滨旅游胜地。',
+        23.70000000, 117.50000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (34, '赵家堡', '漳州市漳浦县', '赵家堡是南宋皇族后裔建造的城堡式建筑群，是研究宋代建筑和皇族文化的重要实物。',
+        'https://th.bing.com/th/id/OIP.SBcorn_s369eMimpY6g-HgHaEb?w=290&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '赵家堡位于漳浦县湖西畲族乡，是南宋皇族后裔建造的城堡式建筑群，始建于明万历年间，是研究宋代建筑和皇族文化的重要实物。',
+        24.15000000, 117.80000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (35, '六鳌抽象画廊', '漳州市漳浦县', '六鳌抽象画廊是海蚀风化花岗岩、抽象岩画群，是中国罕见的海蚀奇观。',
+        'https://th.bing.com/th/id/OIP.fGFBUU4QV_HWneggLTuO-gHaEU?w=277&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '六鳌抽象画廊位于漳浦县六鳌镇，是海蚀风化花岗岩、抽象岩画群，是中国罕见的海蚀奇观。', 24.10000000, 117.90000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (36, '天福茶博物院', '漳州市漳浦县', '天福茶博物院是世界最大的茶博物院，展示了中国茶文化的发展历程。',
+        'https://th.bing.com/th/id/OIP.6z3PK-2OhSaDddcvZau6gAHaE8?w=270&h=180&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '天福茶博物院位于漳浦县盘陀镇，是世界最大的茶博物院，展示了中国茶文化的发展历程和茶艺表演。', 24.20000000,
+        117.75000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (37, '灵通山', '漳州市平和县', '灵通山是闽南第一山，以险峰、奇石、清泉、飘云为四大特色，是著名的风景名胜区。',
+        'https://th.bing.com/th/id/OIP.TEUpRdQ2K5B4ZCh2BwOTzAHaE7?w=299&h=200&c=7&r=0&o=7&cb=ucfimg2&dpr=1.5&pid=1.7&rm=3&ucfimg=1',
+        '灵通山位于平和县大溪镇，是闽南第一山，以险峰、奇石、清泉、飘云为四大特色，是著名的风景名胜区。', 24.35000000,
+        117.20000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (38, '武夷山', '南平市武夷山市', '武夷山是世界自然与文化双重遗产，以其独特的丹霞地貌和丰富的生物多样性而闻名。',
+        'https://th.bing.com/th/id/OIP.r7F0IVX2I6EXNGrXwez2fQHaEo?w=317&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '武夷山位于福建省西北部，是中国著名的风景旅游区和避暑胜地。属典型的丹霞地貌，是首批国家级重点风景名胜区之一，1999年被列入世界自然与文化双重遗产。',
+        27.75660000, 117.63840000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (39, '大安源', '南平市武夷山市', '大安源是武夷山国家森林公园的核心景区，以原始森林、瀑布群、峡谷风光为特色。',
+        'https://th.bing.com/th/id/OIP.2xgHzr6Eh_wutZX1xPOFkwHaE7?w=286&h=190&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '大安源位于武夷山市洋庄乡，是武夷山国家森林公园的核心景区，以原始森林、瀑布群、峡谷风光为特色。', 27.80000000,
+      117.60000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (40, '下梅古民居', '南平市武夷山市',
+        '下梅古民居是明清风格的古建筑群，是万里茶路的起点，有""中国历史文化名村""之称。',
+        'https://th.bing.com/th/id/OIP.mL4nffS8N_gTStBT9AUXBgHaFj?w=250&h=187&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '下梅古民居位于武夷山市下梅村，是明清风格的古建筑群，是万里茶路的起点，有""中国历史文化名村""之称。', 27.75000000,
+        117.65000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (41, '五夫古镇', '南平市武夷山市', '五夫古镇是理学宗师朱熹的故乡，有""朱子故里""之称，是研究朱子文化的重要场所。',
+        'https://th.bing.com/th/id/OIP.saBgHwwRXvy2uyLLHOw_JQHaE7?w=253&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '五夫古镇位于武夷山市五夫镇，是理学宗师朱熹的故乡，有""朱子故里""之称，是研究朱子文化的重要场所。', 27.70000000,
+    117.70000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (42, '和平古镇', '南平市邵武市', '和平古镇是中国历史文化名镇，有""福建第一街""之称，保存了大量明清古建筑。',
+        'https://th.bing.com/th/id/OIP.wNJYMOVtuHZffccDvtLF5QHaE8?w=257&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '和平古镇位于邵武市和平镇，是中国历史文化名镇，有""福建第一街""之称，保存了大量明清古建筑。', 27.30000000,
+        117.50000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (43, '天成奇峡', '南平市邵武市', '天成奇峡是典型的丹霞地貌，以奇峰、怪石、清溪、幽谷为特色，是著名的风景名胜区。',
+        'https://th.bing.com/th/id/OIP.szOo2TR3DtHwxHl2x6lVWAHaE_?w=277&h=187&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '天成奇峡位于邵武市肖家坊镇，是典型的丹霞地貌，以奇峰、怪石、清溪、幽谷为特色，是著名的风景名胜区。', 27.25000000,
+        117.45000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (44, '宝山', '南平市顺昌县', '宝山是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.jczpRU6PWNzXqXJqIl01LAHaFS?w=241&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '宝山位于顺昌县大干镇，是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。', 26.80000000,
+        117.80000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (45, '华阳山', '南平市顺昌县', '华阳山是国家级风景名胜区，以原始森林、瀑布群、峡谷风光为特色，是天然的氧吧。',
+        'https://th.bing.com/th/id/OIP.OT9HCwBDJH9zCWNDAuxI1QHaEI?w=319&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '华阳山位于顺昌县元坑镇，是国家级风景名胜区，以原始森林、瀑布群、峡谷风光为特色，是天然的氧吧。', 26.75000000,
+        117.75000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (46, '永定土楼', '龙岩市永定区',
+        '福建土楼是客家文化的象征，以其独特的圆形和方形建筑结构而闻名于世，被列入世界文化遗产。',
+        'https://th.bing.com/th/id/OIP.ALIWbvr1SsF3fYj652wr6QHaEK?w=292&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '福建土楼产生于宋元，成熟于明末、清代和民国时期。土楼以生土为主要建筑材料、生土与木结构相结合，并不同程度地使用石材的大型居民建筑。2008年被列入世界文化遗产。',
+        24.72360000, 116.73260000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (47, '古田会议旧址', '龙岩市上杭县',
+        '古田会议旧址是中国共产党历史上具有重要意义的会议召开地，是红色旅游的重要景点。',
+        'https://th.bing.com/th/id/OIP.aUWMKYUnHHoKURUw2oc1SAHaE_?w=219&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '古田会议旧址位于上杭县古田镇，是中国共产党历史上具有重要意义的会议召开地。1929年12月，红四军党的第九次代表大会在这里召开。',
+        25.20000000, 116.75000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (48, '冠豸山', '龙岩市连城县', '冠豸山是国家级风景名胜区，以奇峰、怪石、清泉、古树为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.H-EOHBT-eTNCyyD60lE1-gHaFA?w=282&h=190&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '冠豸山位于连城县，是国家级风景名胜区，以奇峰、怪石、清泉、古树为特色，是著名的旅游胜地。', 25.70000000, 116.80000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (49, '培田古村落', '龙岩市连城县',
+        '培田古村落是中国历史文化名村，保存了大量明清古建筑，是研究客家建筑文化的重要场所。',
+        'https://th.bing.com/th/id/OIP.C9Wt1FQC1QtcVQz9_duMvwHaEK?w=326&h=183&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '培田古村落位于连城县宣和乡，是中国历史文化名村，保存了大量明清古建筑，是研究客家建筑文化的重要场所。', 25.65000000,
+        116.75000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (50, '梅花山', '龙岩市上杭县', '梅花山是国家级自然保护区，以原始森林、珍稀动植物为特色，是天然的生物基因库。',
+        'https://th.bing.com/th/id/OIP.DH_pR988UkSMm9vPQfhe7AHaE8?w=256&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '梅花山位于上杭县步云乡，是国家级自然保护区，以原始森林、珍稀动植物为特色，是天然的生物基因库。', 25.10000000,
+        116.70000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (51, '梁野山', '龙岩市武平县', '梁野山是国家级自然保护区，以原始森林、瀑布群、奇峰怪石为特色，是著名的生态旅游区。',
+        'https://th.bing.com/th/id/OIP.k-wrZQOw71ay5gdxflqCwQHaEK?w=197&h=110&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '梁野山位于武平县，是国家级自然保护区，以原始森林、瀑布群、奇峰怪石为特色，是著名的生态旅游区。', 25.05000000,
+        116.10000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (52, '龙硿洞', '龙岩市新罗区', '龙硿洞是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。',
+        'https://th.bing.com/th/id/OIP.kUIcAVBkr1Qi5TnI9OTd6gHaE8?w=262&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '龙硿洞位于新罗区雁石镇，是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。', 25.10000000,
+        117.00000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (53, '天宫山', '龙岩市新罗区', '天宫山是闽西著名的佛教名山，以天宫寺和云海奇观为特色，是著名的朝圣和旅游胜地。',
+        'https://th.bing.com/th/id/OIP.3aGOvJ6zpUhJZSg_tIWSeAHaE8?w=239&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '天宫山位于新罗区雁石镇，是闽西著名的佛教名山，以天宫寺和云海奇观为特色，是著名的朝圣和旅游胜地。', 25.15000000,
+        117.05000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (54, '湄洲岛', '莆田市秀屿区', '湄洲岛是妈祖文化的发源地，岛上建有妈祖祖庙，是海内外妈祖信众的朝圣中心。',
+        'https://th.bing.com/th/id/OIP.GkO4PvJbmAp3DeR7qjjzDQHaEK?w=334&h=187&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '湄洲岛位于福建省莆田市中心东南42公里，是莆田市第二大岛，全岛南北纵向狭长，形如娥眉，故称湄洲。岛上建有妈祖祖庙，是海内外妈祖信众的朝圣中心。',
+        25.07890000, 119.12340000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (55, '九鲤湖', '莆田市仙游县', '九鲤湖是国家级风景名胜区，以瀑布群、奇峰怪石为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.hXQczb43nlzsTequd2434QHaFj?w=224&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '九鲤湖位于仙游县钟山镇，是国家级风景名胜区，以瀑布群、奇峰怪石为特色，是著名的旅游胜地。', 25.35000000,
+        118.70000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (56, '广化寺', '莆田市城厢区', '广化寺是福建四大名寺之一，始建于南朝，是著名的佛教寺院。',
+        'https://th.bing.com/th/id/OIP.8fVSTbPVwS5ymkmCJAQyegHaDt?w=333&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '广化寺位于城厢区，是福建四大名寺之一，始建于南朝陈永定二年，是著名的佛教寺院。', 25.43000000, 119.00000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (57, '南少林寺', '莆田市荔城区', '南少林寺是南派少林武术的发源地，是研究少林武术文化的重要场所。',
+        'https://th.bing.com/th/id/OIP.yvNoJGNrP1mfRswjUNNV7gHaEK?w=308&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '南少林寺位于荔城区西天尾镇，是南派少林武术的发源地，是研究少林武术文化的重要场所。', 25.45000000, 119.05000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (58, '菜溪岩', '莆田市仙游县', '菜溪岩是国家级风景名胜区，以奇峰、怪石、清泉、古树为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.tV6VSChntFSmpd-zdXkzeAHaFF?w=267&h=183&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '菜溪岩位于仙游县菜溪乡，是国家级风景名胜区，以奇峰、怪石、清泉、古树为特色，是著名的旅游胜地。', 25.30000000,
+        118.65000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (59, '九龙谷', '莆田市城厢区', '九龙谷是国家级森林公园，以原始森林、瀑布群、峡谷风光为特色，是天然的氧吧。',
+        'https://th.bing.com/th/id/OIP.4p_dDOyrd-6tnnaSLLOzoQHaCg?w=317&h=118&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '九龙谷位于城厢区常太镇，是国家级森林公园，以原始森林、瀑布群、峡谷风光为特色，是天然的氧吧。', 25.40000000,
+        119.00000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (60, '天云洞', '莆田市秀屿区', '天云洞是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。',
+        'https://th.bing.com/th/id/OIP.nGzsdfe8TF0NKbtZmU89hwHaEQ?w=303&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '天云洞位于秀屿区埭头镇，是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。', 25.20000000,
+        119.20000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (61, '东圳水库', '莆田市城厢区', '东圳水库是莆田市重要的水源地，也是著名的风景旅游区，以湖光山色为特色。',
+        'https://th.bing.com/th/id/OIP.gLwgFffUej9H34K69cY1jgHaC4?w=306&h=136&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '东圳水库位于城厢区常太镇，是莆田市重要的水源地，也是著名的风景旅游区，以湖光山色为特色。', 25.40000000,
+        119.00000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (62, '泰宁大金湖', '三明市泰宁县', '大金湖是国家级风景名胜区，以丹霞地貌、湖光山色为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.5riPm_te_H73hNPoKcEZjAHaE9?w=287&h=192&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '大金湖位于泰宁县，是国家级风景名胜区，以丹霞地貌、湖光山色为特色，是著名的旅游胜地。', 26.90000000, 117.20000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (63, '将乐玉华洞', '三明市将乐县', '玉华洞是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。',
+        'https://th.bing.com/th/id/OIP.VSHSsTj_koPSb4gaDtBddgHaFj?w=248&h=186&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '玉华洞位于将乐县，是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。', 26.70000000,
+        117.50000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (64, '永安桃源洞', '三明市永安市', '桃源洞是国家级风景名胜区，以丹霞地貌、奇峰怪石为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.ZY8xz4-mmybdHlBih9PfywHaEd?w=312&h=187&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '桃源洞位于永安市，是国家级风景名胜区，以丹霞地貌、奇峰怪石为特色，是著名的旅游胜地。', 25.95000000, 117.35000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (65, '宁化天鹅洞', '三明市宁化县', '天鹅洞是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。',
+        'https://th.bing.com/th/id/OIP.96F_08RXwjcMktFLIjB5jAHaE7?w=303&h=202&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '天鹅洞位于宁化县，是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。', 26.25000000,
+        116.65000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (66, '建宁金铙山', '三明市建宁县', '金铙山是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.Y0hnolZN7YJrfRfaM0MWtAHaEc?w=278&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '金铙山位于建宁县，是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。', 26.80000000,
+        116.85000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (67, '沙县小吃文化城', '三明市沙县区',
+        '沙县小吃文化城是展示沙县小吃文化的主题园区，是品尝正宗沙县小吃的理想场所。',
+        'https://th.bing.com/th/id/OIP.rjqXy8WLQNaZG11aV8idqQHaE8?w=269&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '沙县小吃文化城位于沙县区，是展示沙县小吃文化的主题园区，是品尝正宗沙县小吃的理想场所。', 26.40000000,
+        117.80000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (68, '明溪玉虚洞', '三明市明溪县', '玉虚洞是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。',
+        'https://th.bing.com/th/id/OIP.He8CUo3-YmRKZIB5ikLAnQHaFV?w=257&h=185&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '玉虚洞位于明溪县，是典型的喀斯特溶洞，以奇特的钟乳石、石笋、石柱为特色，是著名的地下奇观。', 26.35000000,
+        117.20000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (69, '清流九龙湖', '三明市清流县', '九龙湖是国家级风景名胜区，以湖光山色、原始森林为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.5xbVM5VeE5gM9RDsAMcCJQHaDu?w=308&h=176&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '九龙湖位于清流县，是国家级风景名胜区，以湖光山色、原始森林为特色，是著名的旅游胜地。', 26.20000000, 116.80000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (70, '太姥山', '宁德市福鼎市', '太姥山是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.9KpvTzo9weichZhyuiwe3AHaE7?w=257&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '太姥山位于福鼎市，是国家级风景名胜区，以奇峰、怪石、云海、日出为四大奇观，是著名的旅游胜地。', 27.20000000,
+        120.20000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (71, '白水洋', '宁德市屏南县', '白水洋是国家级风景名胜区，以平坦的河床、清澈的溪水为特色，是著名的水上乐园。',
+        'https://th.bing.com/th/id/OIP.i1REHPZpuTxm-3uFaZTUowHaEZ?w=268&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '白水洋位于屏南县，是国家级风景名胜区，以平坦的河床、清澈的溪水为特色，是著名的水上乐园。', 27.00000000,
+        118.90000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (72, '鸳鸯溪', '宁德市屏南县', '鸳鸯溪是国家级风景名胜区，以原始森林、瀑布群、峡谷风光为特色，是著名的生态旅游区。',
+        'https://th.bing.com/th/id/OIP.8Sk2NFZ7Q9VQ1MIRYgJeQwHaEK?w=255&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '鸳鸯溪位于屏南县，是国家级风景名胜区，以原始森林、瀑布群、峡谷风光为特色，是著名的生态旅游区。', 27.00000000,
+        118.90000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (73, '九龙漈瀑布', '宁德市周宁县', '九龙漈瀑布是国家级风景名胜区，以九级瀑布群为特色，是著名的旅游胜地。',
+        'https://th.bing.com/th/id/OIP.Sy5IaZCqZy1LS4qbm3kZagHaEu?w=270&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '九龙漈瀑布位于周宁县，是国家级风景名胜区，以九级瀑布群为特色，是著名的旅游胜地。', 27.10000000, 119.30000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (74, '三都澳', '宁德市蕉城区', '三都澳是天然深水良港，以海上渔排、海上人家为特色，是著名的海上旅游区。',
+        'https://th.bing.com/th/id/OIP.cVU1cFAbNyum8XlBG5A2JgHaDH?w=308&h=147&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '三都澳位于蕉城区，是天然深水良港，以海上渔排、海上人家为特色，是著名的海上旅游区。', 26.65000000, 119.65000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (75, '霍童古镇', '宁德市蕉城区', '霍童古镇是中国历史文化名镇，保存了大量明清古建筑，是研究闽东建筑文化的重要场所。',
+        'https://th.bing.com/th/id/OIP.x0esXhT_CwNaCMX8Kh2tfQHaEU?w=287&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '霍童古镇位于蕉城区霍童镇，是中国历史文化名镇，保存了大量明清古建筑，是研究闽东建筑文化的重要场所。', 26.70000000,
+        119.50000000);
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (76, '支提山', '宁德市蕉城区', '支提山是闽东著名的佛教名山，以支提寺和云海奇观为特色，是著名的朝圣和旅游胜地。',
+        'https://th.bing.com/th/id/OIP.XaIIVxTDvVYUZoVcFq1GKwHaFj?w=245&h=184&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3',
+        '支提山位于蕉城区，是闽东著名的佛教名山，以支提寺和云海奇观为特色，是著名的朝圣和旅游胜地。', 26.70000000,
+        119.50000000);
+
+INSERT INTO attractions (id, name, location, description, image, details, latitude, longitude)
+VALUES (77, '霞浦滩涂', '宁德市霞浦县', '霞浦滩涂是中国最美的滩涂之一，以日出日落、海上渔排为特色，是摄影爱好者的天堂。',
+        'data:image/webp;base64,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',
+        '霞浦滩涂位于霞浦县，是中国最美的滩涂之一，以日出日落、海上渔排为特色，是摄影爱好者的天堂。', 26.90000000,
+        120.00000000);
