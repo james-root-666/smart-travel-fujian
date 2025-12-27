@@ -46,6 +46,7 @@ body {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -56,6 +57,7 @@ body {
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(0);
   }
@@ -85,7 +87,7 @@ body {
   backdrop-filter: blur(20px);
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 
+  box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
@@ -93,7 +95,7 @@ body {
 
 .tech-card:hover {
   border-color: rgba(102, 126, 234, 0.5);
-  box-shadow: 
+  box-shadow:
     0 12px 40px rgba(102, 126, 234, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -102,16 +104,24 @@ body {
 .el-overlay {
   background-color: rgba(0, 0, 0, 0.8) !important;
   backdrop-filter: blur(10px);
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  overflow: hidden !important;
+  touch-action: none;
 }
 
 .el-overlay.el-modal-dialog {
   background-color: rgba(0, 0, 0, 0.8) !important;
   backdrop-filter: blur(10px);
+  overflow: hidden !important;
 }
 
 /* 弹窗主体 */
-.el-overlay.el-modal-dialog > div {
-  background: 
+.el-overlay.el-modal-dialog>div {
+  background:
     /* 网格图案 */
     linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px),
@@ -121,7 +131,7 @@ body {
     radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 70%),
     linear-gradient(135deg, rgba(15, 12, 41, 0.98) 0%, rgba(30, 27, 75, 0.98) 50%, rgba(20, 15, 50, 0.98) 100%) !important;
   background-color: rgba(15, 12, 41, 0.98) !important;
-  background-size: 
+  background-size:
     50px 50px,
     50px 50px,
     100% 100%,
@@ -132,8 +142,8 @@ body {
   border: 2px solid transparent;
   border-radius: 24px;
   position: relative;
-  overflow: hidden;
-  box-shadow: 
+  overflow: visible;
+  box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(102, 126, 234, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -145,6 +155,7 @@ body {
     opacity: 0;
     transform: scale(0.9) translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -152,7 +163,7 @@ body {
 }
 
 /* 弹窗边框发光效果 */
-.el-overlay.el-modal-dialog > div::before {
+.el-overlay.el-modal-dialog>div::before {
   content: '';
   position: absolute;
   top: 0;
@@ -161,10 +172,10 @@ body {
   bottom: 0;
   border-radius: 24px;
   padding: 2px;
-  background: linear-gradient(135deg, 
-    rgba(102, 126, 234, 0.5) 0%, 
-    rgba(118, 75, 162, 0.5) 50%,
-    rgba(79, 172, 254, 0.5) 100%);
+  background: linear-gradient(135deg,
+      rgba(102, 126, 234, 0.5) 0%,
+      rgba(118, 75, 162, 0.5) 50%,
+      rgba(79, 172, 254, 0.5) 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -174,10 +185,13 @@ body {
 }
 
 @keyframes borderGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.5;
     filter: blur(0px);
   }
+
   50% {
     opacity: 1;
     filter: blur(2px);
@@ -185,14 +199,14 @@ body {
 }
 
 /* 弹窗背景光效 */
-.el-overlay.el-modal-dialog > div::after {
+.el-overlay.el-modal-dialog>div::after {
   content: '';
   position: absolute;
   top: -50%;
   left: -50%;
   width: 200%;
   height: 200%;
-  background: 
+  background:
     radial-gradient(circle at 30% 30%, rgba(102, 126, 234, 0.2) 0%, transparent 40%),
     radial-gradient(circle at 70% 70%, rgba(118, 75, 162, 0.2) 0%, transparent 40%),
     radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.15) 0%, transparent 50%);
@@ -206,10 +220,12 @@ body {
     transform: rotate(0deg) scale(1);
     opacity: 0.6;
   }
+
   50% {
     transform: rotate(180deg) scale(1.2);
     opacity: 0.8;
   }
+
   100% {
     transform: rotate(360deg) scale(1);
     opacity: 0.6;
@@ -219,16 +235,16 @@ body {
 /* 弹窗头部 */
 .el-overlay.el-modal-dialog .el-dialog__header,
 .el-overlay.el-modal-dialog .el-modal__header {
-  background: linear-gradient(135deg, 
-    rgba(102, 126, 234, 0.1) 0%, 
-    rgba(118, 75, 162, 0.1) 100%) !important;
+  background: linear-gradient(135deg,
+      rgba(102, 126, 234, 0.1) 0%,
+      rgba(118, 75, 162, 0.1) 100%) !important;
   background-color: transparent !important;
   border-bottom: 2px solid;
-  border-image: linear-gradient(90deg, 
-    transparent, 
-    rgba(102, 126, 234, 0.5), 
-    rgba(118, 75, 162, 0.5), 
-    transparent) 1;
+  border-image: linear-gradient(90deg,
+      transparent,
+      rgba(102, 126, 234, 0.5),
+      rgba(118, 75, 162, 0.5),
+      transparent) 1;
   padding: 1.5rem;
   position: relative;
   z-index: 1;
@@ -242,17 +258,20 @@ body {
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, 
-    transparent, 
-    rgba(255, 255, 255, 0.1), 
-    transparent);
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.1),
+      transparent);
   animation: headerShimmer 3s ease-in-out infinite;
 }
 
 @keyframes headerShimmer {
-  0%, 100% {
+
+  0%,
+  100% {
     left: -100%;
   }
+
   50% {
     left: 100%;
   }
@@ -275,9 +294,12 @@ body {
 }
 
 @keyframes titlePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
   }
+
   50% {
     filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.8));
   }
@@ -305,7 +327,12 @@ body {
   color: rgba(255, 255, 255, 0.9) !important;
   position: relative;
   z-index: 1;
-  overflow-y: auto;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  max-height: calc(90vh - 100px);
+  touch-action: pan-y;
 }
 
 /* 弹窗底部 */
@@ -338,15 +365,92 @@ body {
 
 /* 响应式优化 */
 @media (max-width: 768px) {
-  .el-overlay.el-modal-dialog > div {
+  .el-overlay.el-modal-dialog>div {
     width: 95% !important;
     max-width: 95% !important;
     margin: 2vh auto !important;
-    max-height: 96vh !important;
+    max-height: 90vh !important;
+    overflow: hidden !important;
   }
-  
+
   .el-overlay.el-modal-dialog .el-dialog__body,
   .el-overlay.el-modal-dialog .el-modal__body {
     padding: 1.5rem !important;
+    max-height: calc(85vh - 80px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y;
   }
+
+  .el-dialog {
+    overflow: hidden !important;
+  }
+
+  .el-dialog .el-dialog__body {
+    max-height: calc(85vh - 80px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y;
+  }
+}
+
+/* ========== 直接覆盖 Element Plus .el-dialog 背景 ========== */
+/* 强制覆盖所有 el-dialog 的背景为深青蓝色 */
+.el-dialog {
+  --el-dialog-bg-color: #0d1b2a !important;
+  --el-bg-color: #0d1b2a !important;
+  background-color: #0d1b2a !important;
+  background: linear-gradient(135deg,
+      rgba(13, 27, 42, 0.98) 0%,
+      rgba(27, 38, 59, 0.98) 50%,
+      rgba(15, 32, 50, 0.98) 100%) !important;
+  border: 3px solid rgba(0, 180, 216, 0.6) !important;
+  box-shadow:
+    0 0 60px rgba(0, 180, 216, 0.4),
+    0 0 30px rgba(72, 202, 228, 0.3),
+    0 25px 80px rgba(0, 0, 0, 0.7) !important;
+}
+
+.el-dialog.el-dialog {
+  background-color: #0d1b2a !important;
+}
+
+.el-dialog.el-dialog.el-dialog {
+  background-color: #0d1b2a !important;
+  background: linear-gradient(135deg,
+      rgba(13, 27, 42, 0.98) 0%,
+      rgba(27, 38, 59, 0.98) 50%,
+      rgba(15, 32, 50, 0.98) 100%) !important;
+}
+
+/* 覆盖 el-dialog 的 panel 和 wrapper */
+.el-dialog__wrapper .el-dialog,
+.el-overlay .el-dialog,
+.el-overlay-dialog .el-dialog {
+  --el-dialog-bg-color: #0d1b2a !important;
+  background-color: #0d1b2a !important;
+  background: linear-gradient(135deg,
+      rgba(13, 27, 42, 0.98) 0%,
+      rgba(27, 38, 59, 0.98) 50%,
+      rgba(15, 32, 50, 0.98) 100%) !important;
+}
+
+/* 确保 header 和 body 也是透明的 */
+.el-dialog .el-dialog__header,
+.el-dialog .el-dialog__body,
+.el-dialog .el-dialog__footer {
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+/* 针对 tech-dialog 类的额外覆盖 */
+.tech-dialog .el-dialog,
+.tech-dialog .el-overlay .el-dialog,
+div.tech-dialog .el-dialog {
+  --el-dialog-bg-color: #0d1b2a !important;
+  background-color: #0d1b2a !important;
+  background: linear-gradient(135deg,
+      rgba(13, 27, 42, 0.98) 0%,
+      rgba(27, 38, 59, 0.98) 50%,
+      rgba(15, 32, 50, 0.98) 100%) !important;
 }

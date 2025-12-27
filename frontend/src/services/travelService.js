@@ -2,6 +2,16 @@ import api from './api'
 
 export const travelService = {
   // 用户登录
+  async getReviews(attractionId) {
+    const response = await api.get(`/reviews/attraction/${attractionId}`)
+    return response.data
+  },
+
+  async addReview(reviewData) {
+    const response = await api.post('/reviews', reviewData)
+    return response.data
+  },
+
   async login(username, password) {
     const response = await api.post('/auth/login', { username, password })
     return response.data

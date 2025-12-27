@@ -55,6 +55,10 @@
               <p class="card-description">{{ attraction.description }}</p>
               <div class="card-tags">
                 <span class="tag-item">热门</span>
+                <div class="card-rating" v-if="attraction.averageRating">
+                  <span class="rating-star">⭐</span>
+                  <span class="rating-score">{{ attraction.averageRating.toFixed(1) }}</span>
+                </div>
               </div>
             </div>
             <div class="card-hover-effect"></div>
@@ -66,17 +70,18 @@
           <p class="empty-text">暂无景区数据</p>
         </div>
 
-        <el-dialog
-          v-model="detailVisible"
-          :title="selectedAttraction?.name"
-          width="90%"
-          class="tech-dialog"
-          :show-close="false"
-          :close-on-click-modal="true"
-          :close-on-press-escape="true"
-          destroy-on-close
-        >
-          <div v-if="selectedAttraction" class="detail-content">
+        <!-- 自定义弹窗 - 无遮罩层 -->
+        <Transition name="popup-fade">
+          <div v-if="detailVisible" class="custom-popup" @click.self="detailVisible = false">
+            <div class="custom-popup-content">
+              <!-- 弹窗头部 -->
+              <div class="popup-header">
+                <h2 class="popup-title">{{ selectedAttraction?.name }}</h2>
+                <button class="popup-close-btn" @click="detailVisible = false">✕</button>
+              </div>
+              
+              <!-- 弹窗主体 -->
+              <div v-if="selectedAttraction" class="popup-body">
             <!-- 顶部装饰线 -->
             <div class="dialog-top-line"></div>
             
@@ -161,11 +166,64 @@
                 <div class="card-line"></div>
               </div>
             </div>
+            
+            <!-- 评论区域 -->
+            <div class="reviews-section">
+              <div class="section-title">
+                <span class="section-icon">💬</span>
+                用户评价
+              </div>
+              
+              <!-- 提交评论 -->
+              <div class="review-form info-card">
+                <div class="form-header">发表评论</div>
+                <div class="rating-input">
+                  <span class="label">评分：</span>
+                  <el-rate v-model="newReview.rating" />
+                </div>
+                <el-input
+                  v-model="newReview.comment"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="分享您的游玩体验..."
+                  class="tech-textarea"
+                />
+                <div class="form-footer">
+                  <el-button 
+                    type="primary" 
+                    :loading="submittingReview" 
+                    @click="handleSubmitReview"
+                    class="submit-btn"
+                  >
+                    提交评价
+                  </el-button>
+                </div>
+              </div>
+
+              <!-- 评论列表 -->
+              <div class="reviews-list">
+                <div v-if="reviews.length === 0" class="no-reviews">
+                  暂无评论，快来抢沙发吧！
+                </div>
+                <div v-for="review in reviews" :key="review.id" class="review-item info-card">
+                  <div class="review-header">
+                    <span class="reviewer-name">{{ review.username || '匿名用户' }}</span>
+                    <el-rate :model-value="review.rating" disabled text-color="#ff9900" />
+                    <span class="review-date">{{ new Date(review.createdAt).toLocaleDateString() }}</span>
+                  </div>
+                  <div class="review-content">{{ review.comment }}</div>
+                  <div class="card-glow"></div>
+                  <div class="card-line"></div>
+                </div>
+              </div>
+            </div>
 
             <!-- 底部装饰线 -->
             <div class="dialog-bottom-line"></div>
+              </div>
+            </div>
           </div>
-        </el-dialog>
+        </Transition>
       </div>
     </div>
   </Layout>
@@ -176,11 +234,21 @@ import { ref, onMounted, watch, nextTick } from 'vue'
 import Layout from '../components/Layout.vue'
 import { travelService } from '../services/travelService'
 
+import { ElMessage } from 'element-plus'
+
 const searchQuery = ref('')
 const attractions = ref([])
 const loading = ref(false)
 const detailVisible = ref(false)
 const selectedAttraction = ref(null)
+
+// 评论相关
+const reviews = ref([])
+const newReview = ref({
+  rating: 5,
+  comment: ''
+})
+const submittingReview = ref(false)
 
 // 地图相关
 const map = ref(null)
@@ -188,10 +256,24 @@ const markerLayer = ref(null)
 
 watch(detailVisible, (val) => {
   if (val) {
+    // 锁定 body 滚动，防止滚动穿透
+    document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.width = '100%'
+    document.body.style.top = `-${window.scrollY}px`
+    
     nextTick(() => {
       initMap()
     })
   } else {
+    // 恢复 body 滚动
+    const scrollY = document.body.style.top
+    document.body.style.overflow = ''
+    document.body.style.position = ''
+    document.body.style.width = ''
+    document.body.style.top = ''
+    window.scrollTo(0, parseInt(scrollY || '0') * -1)
+    
     // 弹窗关闭时，销毁地图实例并清空引用
     if (map.value) {
       map.value.destroy()
@@ -240,7 +322,20 @@ const loadAttractions = async () => {
     const data = await travelService.getAttractions({ 
       keyword: searchQuery.value 
     })
-    attractions.value = data || []
+    // 获取每个景点的评分信息
+    if (data && data.length > 0) {
+      const promises = data.map(async (attr) => {
+        try {
+          const reviewsData = await travelService.getReviews(attr.id)
+          return { ...attr, averageRating: reviewsData.averageRating || 0 }
+        } catch (e) {
+          return { ...attr, averageRating: 0 }
+        }
+      })
+      attractions.value = await Promise.all(promises)
+    } else {
+      attractions.value = []
+    }
   } catch (error) {
     console.error('加载景区失败:', error)
     attractions.value = []
@@ -253,10 +348,50 @@ const handleSearch = () => {
   loadAttractions()
 }
 
+const loadReviews = async (attractionId) => {
+  try {
+    const data = await travelService.getReviews(attractionId)
+    reviews.value = data.reviews || []
+    if (selectedAttraction.value) {
+      selectedAttraction.value.averageRating = data.averageRating || 0
+    }
+  } catch (error) {
+    console.error('加载评论失败:', error)
+    reviews.value = []
+  }
+}
+
+const handleSubmitReview = async () => {
+  if (!newReview.value.comment.trim()) {
+    ElMessage.warning('请输入评论内容')
+    return
+  }
+  
+  submittingReview.value = true
+  try {
+    await travelService.addReview({
+      attractionId: selectedAttraction.value.id,
+      rating: newReview.value.rating,
+      comment: newReview.value.comment
+    })
+    ElMessage.success('评论发表成功')
+    newReview.value.comment = ''
+    newReview.value.rating = 5
+    await loadReviews(selectedAttraction.value.id)
+    // 刷新列表以更新外部评分显示
+    loadAttractions()
+  } catch (error) {
+    ElMessage.error(error.response?.data?.error || '发表评论失败，请先登录')
+  } finally {
+    submittingReview.value = false
+  }
+}
+
 const showDetail = async (attraction) => {
   try {
     const detail = await travelService.getAttractionDetail(attraction.id)
     selectedAttraction.value = detail || attraction
+    await loadReviews(attraction.id)
     detailVisible.value = true
   } catch (error) {
     console.error('加载详情失败:', error)
@@ -663,65 +798,123 @@ onMounted(() => {
   font-size: 1.2rem;
 }
 
-/* 弹窗遮罩层 */
-.tech-dialog :deep(.el-overlay) {
-  background-color: rgba(0, 0, 0, 0.8) !important;
-  backdrop-filter: blur(10px);
+/* 自定义弹窗样式 - 无遮罩层 */
+.custom-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 100px 20px 40px 20px;
+  box-sizing: border-box;
+  pointer-events: none;
 }
 
-/* 确保弹窗所有部分都是深色背景 */
-.tech-dialog :deep(.el-dialog),
-.tech-dialog :deep(.el-dialog__header),
-.tech-dialog :deep(.el-dialog__body),
-.tech-dialog :deep(.el-dialog__footer) {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-/* 覆盖 Element Plus 默认的白色背景 */
-.tech-dialog :deep(.el-dialog__wrapper) {
-  background-color: rgba(0, 0, 0, 0.8) !important;
-}
-
-/* 弹窗样式 */
-.tech-dialog :deep(.el-dialog) {
+.custom-popup-content {
+  width: 70%;
   max-width: 1200px;
-  max-height: 90vh;
-  margin: 5vh auto;
-  background: 
-    /* 网格图案 */
-    linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px),
-    /* 渐变背景 */
-    radial-gradient(circle at 20% 30%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 70%),
-    linear-gradient(135deg, rgba(15, 12, 41, 0.98) 0%, rgba(30, 27, 75, 0.98) 50%, rgba(20, 15, 50, 0.98) 100%) !important;
-  background-color: rgba(15, 12, 41, 0.98) !important;
-  background-size: 
-    50px 50px,
-    50px 50px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
-  background-position: 
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0,
-    0 0;
-  animation: backgroundMove 20s ease infinite;
-  backdrop-filter: blur(20px);
-  border: 2px solid transparent;
+  max-height: calc(100vh - 140px);
+  background-color: #0d1b2a;
+  background-image: 
+    linear-gradient(rgba(0, 200, 200, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 200, 200, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 20% 30%, rgba(0, 180, 216, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(0, 119, 182, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(72, 202, 228, 0.12) 0%, transparent 70%),
+    linear-gradient(135deg, rgba(13, 27, 42, 0.98) 0%, rgba(27, 38, 59, 0.98) 50%, rgba(15, 32, 50, 0.98) 100%);
+  background-size: 50px 50px, 50px 50px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  border: 3px solid rgba(0, 180, 216, 0.6);
   border-radius: 24px;
-  position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(102, 126, 234, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 0 80px rgba(0, 180, 216, 0.4),
+    0 0 40px rgba(72, 202, 228, 0.3),
+    0 25px 80px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+  flex-shrink: 0;
+}
+
+.popup-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #f093fb 50%, #4facfe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.popup-close-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.popup-close-btn:hover {
+  background: rgba(255, 100, 100, 0.3);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.popup-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2rem;
+  padding-bottom: 3rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 弹窗动画 */
+.popup-fade-enter-active,
+.popup-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.popup-fade-enter-active .custom-popup-content,
+.popup-fade-leave-active .custom-popup-content {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.popup-fade-enter-from,
+.popup-fade-leave-to {
+  opacity: 0;
+}
+
+.popup-fade-enter-from .custom-popup-content,
+.popup-fade-leave-to .custom-popup-content {
+  transform: scale(0.9) translateY(-20px);
+  opacity: 0;
+}
+
+.tech-dialog :deep(.el-dialog__body.el-dialog__body) {
+  background-color: transparent !important;
 }
 
 @keyframes backgroundMove {
@@ -877,8 +1070,13 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.9) !important;
   position: relative;
   z-index: 1;
-  overflow-y: auto;
-  max-height: calc(90vh - 120px);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .detail-content {
@@ -886,6 +1084,7 @@ onMounted(() => {
   position: relative;
   z-index: 1;
   padding: 2rem;
+  padding-bottom: 3rem;
 }
 
 /* 顶部装饰线 */
@@ -1383,7 +1582,15 @@ onMounted(() => {
     width: 95% !important;
     max-width: 95% !important;
     margin: 2vh auto !important;
-    max-height: 96vh !important;
+    max-height: 90vh !important;
+    overflow: hidden !important;
+    top: 5vh !important;
+  }
+  .tech-dialog :deep(.el-dialog__body) {
+    max-height: calc(85vh - 60px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 2rem !important;
   }
   .detail-content {
     padding: 1.5rem;
@@ -1424,6 +1631,15 @@ onMounted(() => {
   .tech-dialog :deep(.el-dialog) {
     width: 98% !important;
     margin: 1vh auto !important;
+    max-height: 88vh !important;
+    overflow: hidden !important;
+    top: 6vh !important;
+  }
+  .tech-dialog :deep(.el-dialog__body) {
+    max-height: calc(80vh - 50px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 3rem !important;
   }
   .detail-content {
     padding: 1rem;
@@ -1435,5 +1651,116 @@ onMounted(() => {
   .info-card {
     padding: 1rem;
   }
+}
+
+/* 评论区样式 */
+.reviews-section {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.review-form {
+  margin-bottom: 2rem;
+  /* Inherits dark background from .info-card */
+}
+
+.form-header {
+  font-size: 1.1rem;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.rating-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.tech-textarea :deep(.el-textarea__inner) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(102, 126, 234, 0.3) !important;
+  color: #fff !important;
+}
+
+.form-footer {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.review-item {
+  /* Styles inherited from .info-card */
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.reviewer-name {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.review-date {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-left: auto;
+}
+
+.review-content {
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+}
+
+.no-reviews {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 2rem;
+}
+
+.card-rating {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.rating-star {
+  font-size: 0.8rem;
+}
+
+.rating-score {
+  color: #ff9900;
+  font-weight: bold;
+  font-size: 0.9rem;
 }
 </style>
