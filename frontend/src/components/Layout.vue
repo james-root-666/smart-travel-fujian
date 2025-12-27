@@ -292,30 +292,82 @@ const handleCommand = (command) => {
 .tech-dropdown-menu {
   background: rgba(15, 12, 41, 0.95) !important;
   backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
-  padding: 0.5rem !important;
+  border: 1px solid rgba(102, 126, 234, 0.3) !important;
+  border-radius: 16px !important;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(102, 126, 234, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  padding: 0.8rem !important;
+  min-width: 160px !important;
+  overflow: hidden !important;
+}
+
+.tech-dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(102, 126, 234, 0.8), 
+    rgba(118, 75, 162, 0.8), 
+    transparent);
 }
 
 .tech-dropdown-item {
-  color: rgba(255, 255, 255, 0.9) !important;
-  border-radius: 8px !important;
-  padding: 0.8rem 1rem !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 10px !important;
+  padding: 0.9rem 1.2rem !important;
   display: flex !important;
   align-items: center !important;
   gap: 0.8rem !important;
-  transition: all 0.3s ease !important;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  margin-bottom: 0.3rem !important;
+}
+
+.tech-dropdown-item:last-child {
+  margin-bottom: 0 !important;
+}
+
+.tech-dropdown-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #667eea, #764ba2);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 0 3px 3px 0;
 }
 
 .tech-dropdown-item:hover {
-  background: rgba(102, 126, 234, 0.3) !important;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.25), rgba(118, 75, 162, 0.15)) !important;
   color: #fff !important;
   transform: translateX(5px) !important;
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.2) !important;
 }
 
-.logout-icon {
+.tech-dropdown-item:hover::before {
+  opacity: 1;
+}
+
+.menu-icon, .logout-icon {
   font-size: 1.2rem;
+  filter: drop-shadow(0 0 3px rgba(102, 126, 234, 0.5));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.tech-dropdown-item:hover .menu-icon,
+.tech-dropdown-item:hover .logout-icon {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.8));
 }
 
 .main {
@@ -366,5 +418,108 @@ const handleCommand = (command) => {
   .user-text {
     display: none;
   }
+}
+</style>
+
+<!-- 全局样式 - 下拉菜单渲染在 body 下，需要全局样式 -->
+<style>
+.tech-dropdown-menu.el-dropdown-menu,
+.el-popper.el-dropdown__popper .tech-dropdown-menu,
+.el-dropdown-menu.tech-dropdown-menu {
+  background: rgba(15, 12, 41, 0.98) !important;
+  backdrop-filter: blur(20px) !important;
+  border: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  border-radius: 16px !important;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(102, 126, 234, 0.2) !important;
+  padding: 0.8rem !important;
+  min-width: 160px !important;
+  overflow: visible !important;
+  position: relative;
+}
+
+/* 覆盖 popper 的边框 */
+.el-popper.el-dropdown__popper {
+  border: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+.el-popper.el-dropdown__popper .el-popper__arrow {
+  display: none !important;
+}
+
+.tech-dropdown-menu.el-dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(102, 126, 234, 0.8), 
+    rgba(118, 75, 162, 0.8), 
+    transparent);
+  border-radius: 16px 16px 0 0;
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item {
+  color: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 10px !important;
+  padding: 0.9rem 1.2rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.8rem !important;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  margin-bottom: 0.3rem !important;
+  background: transparent !important;
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item:last-child {
+  margin-bottom: 0 !important;
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #667eea, #764ba2);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 0 3px 3px 0;
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item:hover,
+.tech-dropdown-menu .el-dropdown-menu__item:focus {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.2)) !important;
+  color: #fff !important;
+  transform: translateX(5px);
+  box-shadow: 0 2px 12px rgba(102, 126, 234, 0.25);
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item:hover::before {
+  opacity: 1;
+}
+
+.tech-dropdown-menu .menu-icon,
+.tech-dropdown-menu .logout-icon {
+  font-size: 1.2rem;
+  filter: drop-shadow(0 0 3px rgba(102, 126, 234, 0.5));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.tech-dropdown-menu .el-dropdown-menu__item:hover .menu-icon,
+.tech-dropdown-menu .el-dropdown-menu__item:hover .logout-icon {
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.9));
 }
 </style>

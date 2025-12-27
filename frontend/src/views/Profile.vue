@@ -13,7 +13,7 @@
             <p class="subtitle">更新您的个人信息</p>
           </div>
           
-          <el-form :model="form" :rules="rules" ref="formRef" class="profile-form">
+          <el-form :model="form" :rules="rules" ref="formRef" class="profile-form" label-width="80px">
             <el-form-item prop="username" label="用户名">
               <el-input
                 v-model="form.username"
@@ -173,8 +173,8 @@ const handleSubmit = async () => {
           authStore.logout()
           router.push('/login')
         } else {
-          // 更新本地用户信息
-          authStore.user = response.user
+          // 更新本地用户信息并持久化
+          authStore.setUser(response.user)
           ElMessage.success('资料更新成功')
           router.push('/home')
         }
@@ -288,9 +288,16 @@ const handleCancel = () => {
   margin-top: 2rem;
 }
 
+.profile-form :deep(.el-form-item) {
+  margin-bottom: 1.5rem;
+}
+
 .profile-form :deep(.el-form-item__label) {
   color: rgba(255, 255, 255, 0.8) !important;
   font-weight: 500;
+  width: 80px !important;
+  text-align: right;
+  padding-right: 12px;
 }
 
 .tech-input :deep(.el-input__wrapper) {
