@@ -256,25 +256,18 @@ const markerLayer = ref(null)
 
 watch(detailVisible, (val) => {
   if (val) {
-    // 锁定 body 滚动，防止滚动穿透
+    // 弹窗打开时禁用背景滚动
     document.body.style.overflow = 'hidden'
-    document.body.style.position = 'fixed'
-    document.body.style.width = '100%'
-    document.body.style.top = `-${window.scrollY}px`
     
+    // 初始化地图
     nextTick(() => {
       initMap()
     })
   } else {
-    // 恢复 body 滚动
-    const scrollY = document.body.style.top
+    // 弹窗关闭时恢复背景滚动
     document.body.style.overflow = ''
-    document.body.style.position = ''
-    document.body.style.width = ''
-    document.body.style.top = ''
-    window.scrollTo(0, parseInt(scrollY || '0') * -1)
     
-    // 弹窗关闭时，销毁地图实例并清空引用
+    // 销毁地图实例并清空引用
     if (map.value) {
       map.value.destroy()
       map.value = null
@@ -811,7 +804,7 @@ onMounted(() => {
   z-index: 2000;
   padding: 100px 20px 40px 20px;
   box-sizing: border-box;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .custom-popup-content {
