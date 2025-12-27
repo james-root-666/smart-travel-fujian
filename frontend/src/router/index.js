@@ -40,6 +40,12 @@ const routes = [
     name: 'Assistant',
     component: () => import('../views/Assistant.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('../views/Profile.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 

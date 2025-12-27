@@ -41,6 +41,10 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu class="tech-dropdown-menu">
+                <el-dropdown-item command="profile" class="tech-dropdown-item">
+                  <span class="menu-icon">✏️</span>
+                  <span>修改资料</span>
+                </el-dropdown-item>
                 <el-dropdown-item command="logout" class="tech-dropdown-item">
                   <span class="logout-icon">🚪</span>
                   <span>退出登录</span>
@@ -66,7 +70,9 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 const handleCommand = (command) => {
-  if (command === 'logout') {
+  if (command === 'profile') {
+    router.push('/profile')
+  } else if (command === 'logout') {
     authStore.logout()
     router.push('/login')
   }

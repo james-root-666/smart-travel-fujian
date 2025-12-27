@@ -117,5 +117,11 @@ export const travelService = {
   async getRecommendations() {
     const response = await api.get('/recommendations')
     return response.data
+  },
+
+  // 更新用户资料
+  async updateProfile(data) {
+    const response = await api.put('/auth/profile', data)
+    return response.data
   }
 }

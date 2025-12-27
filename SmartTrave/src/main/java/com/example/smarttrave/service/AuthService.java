@@ -67,4 +67,49 @@ public class AuthService {
                 Wrappers.lambdaQuery(User.class)
                         .eq(User::getUsername, username));
     }
+
+    public String getUsernameFromToken(String token) {
+        return jwtUtil.getUsernameFromToken(token);
+    }
+
+    public User updateProfile(Long userId, String username, String email, String password) {
+        User currentUser = userMapper.selectById(userId);
+        if (currentUser == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        // 检查新用户名是否被其他用户使用
+        if (username != null && !username.equals(currentUser.getUsername())) {
+            User existingUser = userMapper.selectOne(
+                    Wrappers.lambdaQuery(User.class)
+                            .eq(User::getUsername, username)
+                            .ne(User::getId, userId));
+            if (existingUser != null) {
+                throw new RuntimeException("用户名已存在");
+            }
+            currentUser.setUsername(username);
+        }
+
+        // 检查新邮箱是否被其他用户使用
+        if (email != null && !email.equals(currentUser.getEmail())) {
+            User existingEmail = userMapper.selectOne(
+                    Wrappers.lambdaQuery(User.class)
+                            .eq(User::getEmail, email)
+                            .ne(User::getId, userId));
+            if (existingEmail != null) {
+                throw new RuntimeException("邮箱已被注册");
+            }
+            currentUser.setEmail(email);
+        }
+
+        // 如果提供了新密码，则更新密码
+        if (password != null && !password.isEmpty()) {
+            currentUser.setPassword(passwordEncoder.encode(password));
+        }
+
+        currentUser.setUpdatedAt(LocalDateTime.now());
+        userMapper.updateById(currentUser);
+
+        return currentUser;
+    }
 }
