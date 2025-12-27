@@ -188,10 +188,10 @@ const authStore = useAuthStore()
 
 // 实时统计数据
 const stats = ref([
-  { icon: '🗺️', value: 128, unit: '+', label: '热门景点' },
-  { icon: '👥', value: 12580, unit: '+', label: '活跃用户' },
-  { icon: '📅', value: 3560, unit: '+', label: '行程规划' },
-  { icon: '💬', value: 8920, unit: '+', label: 'AI咨询' }
+  { icon: '🗺️', value: 71, unit: '+', label: '热门景点', key: 'hot_spots' },
+  { icon: '👥', value: 100, unit: '+', label: '活跃用户', key: 'active_users' },
+  { icon: '📅', value: 0, unit: '+', label: '行程规划', key: 'trip_plans' },
+  { icon: '💬', value: 0, unit: '+', label: 'AI咨询', key: 'ai_consultations' }
 ])
 
 // 热门推荐
@@ -210,6 +210,22 @@ const todayDate = computed(() => {
 
 const todayRecommendation = ref({})
 
+// 获取统计数据
+const fetchStatistics = async () => {
+  try {
+    const data = await travelService.getStatistics()
+    if (data) {
+      stats.value.forEach(stat => {
+        if (data[stat.key] !== undefined) {
+          stat.value = data[stat.key]
+        }
+      })
+    }
+  } catch (error) {
+    console.error('Failed to fetch statistics', error)
+  }
+}
+
 const fetchRecommendations = async () => {
   try {
     const data = await travelService.getRecommendations()
@@ -225,6 +241,7 @@ const fetchRecommendations = async () => {
 // 自动轮播与数据加载
 onMounted(() => {
   fetchRecommendations()
+  fetchStatistics()
   
   setInterval(() => {
     if (hotRecommendations.value.length > 0) {

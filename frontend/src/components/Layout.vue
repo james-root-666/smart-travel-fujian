@@ -32,6 +32,15 @@
             <span class="nav-indicator"></span>
           </router-link>
         </nav>
+        
+        <div class="header-right">
+          <!-- 移动端汉堡菜单按钮 -->
+          <button class="mobile-menu-btn" @click="mobileMenuOpen = true">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        
         <div class="user-info">
           <el-dropdown @command="handleCommand" class="tech-dropdown">
             <span class="user-name">
@@ -53,8 +62,44 @@
             </template>
           </el-dropdown>
         </div>
+        </div>
       </div>
     </header>
+    
+    <!-- 移动端导航抽屉 -->
+    <Transition name="drawer">
+      <div v-if="mobileMenuOpen" class="mobile-drawer-overlay" @click="mobileMenuOpen = false">
+        <div class="mobile-drawer" @click.stop>
+          <div class="mobile-drawer-header">
+            <span class="mobile-logo">🚀 闽韵云图</span>
+            <button class="close-btn" @click="mobileMenuOpen = false">✕</button>
+          </div>
+          <nav class="mobile-nav">
+            <router-link to="/home" class="mobile-nav-link" @click="mobileMenuOpen = false">
+              <span class="nav-icon">🏠</span>
+              <span>首页</span>
+            </router-link>
+            <router-link to="/explore" class="mobile-nav-link" @click="mobileMenuOpen = false">
+              <span class="nav-icon">🗺️</span>
+              <span>景区探索</span>
+            </router-link>
+            <router-link to="/plan" class="mobile-nav-link" @click="mobileMenuOpen = false">
+              <span class="nav-icon">📅</span>
+              <span>行程规划</span>
+            </router-link>
+            <router-link to="/assistant" class="mobile-nav-link" @click="mobileMenuOpen = false">
+              <span class="nav-icon">🤖</span>
+              <span>智能助手</span>
+            </router-link>
+            <router-link to="/profile" class="mobile-nav-link" @click="mobileMenuOpen = false">
+              <span class="nav-icon">✏️</span>
+              <span>修改资料</span>
+            </router-link>
+          </nav>
+        </div>
+      </div>
+    </Transition>
+    
     <main class="main">
       <slot />
     </main>
@@ -62,12 +107,14 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { ArrowDown } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const mobileMenuOpen = ref(false)
 
 const handleCommand = (command) => {
   if (command === 'profile') {
@@ -276,6 +323,12 @@ const handleCommand = (command) => {
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .user-avatar {
   font-size: 1.3rem;
   filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.5));
@@ -418,6 +471,151 @@ const handleCommand = (command) => {
   .user-text {
     display: none;
   }
+  
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+}
+
+/* 移动端汉堡菜单按钮 - 默认隐藏 */
+.mobile-menu-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  background: rgba(102, 126, 234, 0.2);
+  border: 1px solid rgba(102, 126, 234, 0.4);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+  background: rgba(102, 126, 234, 0.3);
+  border-color: rgba(102, 126, 234, 0.5);
+}
+
+.hamburger-line {
+  width: 20px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+/* 移动端导航抽屉 */
+.mobile-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  backdrop-filter: blur(5px);
+}
+
+.mobile-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100%;
+  background: rgba(15, 12, 41, 0.98);
+  backdrop-filter: blur(20px);
+  box-shadow: 4px 0 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-logo {
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #f093fb 50%, #4facfe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 100, 100, 0.3);
+  transform: rotate(90deg);
+}
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  gap: 0.5rem;
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.router-link-active {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.2));
+  color: #fff;
+}
+
+.mobile-nav-link .nav-icon {
+  font-size: 1.3rem;
+}
+
+/* 抽屉动画 */
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.drawer-enter-active .mobile-drawer,
+.drawer-leave-active .mobile-drawer {
+  transition: transform 0.3s ease;
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+}
+
+.drawer-enter-from .mobile-drawer,
+.drawer-leave-to .mobile-drawer {
+  transform: translateX(-100%);
 }
 </style>
 

@@ -3,6 +3,7 @@ package com.example.smarttrave.controller;
 import com.example.smarttrave.entity.ChatMessage;
 import com.example.smarttrave.service.AssistantService;
 import com.example.smarttrave.service.AuthService;
+import com.example.smarttrave.service.SiteStatisticsService;
 import com.example.smarttrave.util.JwtUtil;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class AssistantController {
     private final AssistantService assistantService;
     private final AuthService authService;
     private final JwtUtil jwtUtil;
+    private final SiteStatisticsService statisticsService;
 
     @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> chatStream(
@@ -45,6 +47,9 @@ public class AssistantController {
         if (user == null) {
             return Flux.just("error:用户不存在");
         }
+
+        // 增加AI咨询统计计数
+        statisticsService.incrementAiConsultations();
 
         return assistantService.chatStream(user.getId(), request.getMessage())
                 .onErrorResume(e -> Flux.just("error:" + e.getMessage()));

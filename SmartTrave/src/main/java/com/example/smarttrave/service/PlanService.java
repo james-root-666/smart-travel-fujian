@@ -18,6 +18,7 @@ public class PlanService {
     private final TripPlanMapper tripPlanMapper;
     private final ChatService chatService;
     private final ObjectMapper objectMapper;
+    private final SiteStatisticsService statisticsService;
 
     public TripPlan planTrip(Long userId, String destination, LocalDate startDate,
             Integer days, String preferencesJson, String preferencesForAI, List<Integer> priceRange) {
@@ -60,6 +61,10 @@ public class PlanService {
             plan.setCreatedAt(java.time.LocalDateTime.now());
 
             tripPlanMapper.insert(plan);
+
+            // 增加行程规划统计计数
+            statisticsService.incrementTripPlans();
+
             return plan;
         } catch (Exception e) {
             throw new RuntimeException("行程规划失败：" + e.getMessage(), e);

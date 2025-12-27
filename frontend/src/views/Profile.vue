@@ -365,8 +365,34 @@ const handleCancel = () => {
   .title-icon {
     font-size: 2rem;
   }
+  
+  /* 移动端表单标签顶部对齐 */
+  .profile-form :deep(.el-form-item) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .profile-form :deep(.el-form-item__label) {
+    width: auto !important;
+    text-align: left;
+    padding-bottom: 8px;
+  }
+  
+  .profile-form :deep(.el-form-item__content) {
+    margin-left: 0 !important;
+  }
+  
   .button-group {
     flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+  
+  .submit-btn,
+  .cancel-btn {
+    width: 100% !important;
+    flex: none !important;
+    margin: 0 !important;
   }
 }
 </style>

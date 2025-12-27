@@ -63,3 +63,19 @@ INSERT INTO attractions (name, location, description, image, details, latitude, 
 ('土楼', '龙岩市永定区', '福建土楼是客家文化的象征，以其独特的圆形和方形建筑结构而闻名于世，被列入世界文化遗产。', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', '福建土楼产生于宋元，成熟于明末、清代和民国时期。土楼以生土为主要建筑材料、生土与木结构相结合，并不同程度地使用石材的大型居民建筑。', 24.7236, 116.7326),
 ('湄洲岛', '莆田市秀屿区', '湄洲岛是妈祖文化的发源地，岛上建有妈祖祖庙，是海内外妈祖信众的朝圣中心。', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800', '湄洲岛位于福建省莆田市中心东南42公里，是莆田市第二大岛，全岛南北纵向狭长，形如娥眉，故称湄洲。', 25.0789, 119.1234);
 
+-- 网站统计表
+DROP TABLE IF EXISTS site_statistics;
+CREATE TABLE site_statistics (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    stat_key VARCHAR(50) NOT NULL UNIQUE COMMENT '统计项标识',
+    stat_value BIGINT NOT NULL DEFAULT 0 COMMENT '统计值',
+    description VARCHAR(200) COMMENT '描述',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 插入初始统计数据
+INSERT INTO site_statistics (stat_key, stat_value, description) VALUES
+('hot_spots', 71, '热门景点数量'),
+('active_users', 100, '活跃用户数量'),
+('trip_plans', 0, '行程规划次数'),
+('ai_consultations', 0, 'AI咨询次数');

@@ -123,5 +123,11 @@ export const travelService = {
   async updateProfile(data) {
     const response = await api.put('/auth/profile', data)
     return response.data
+  },
+
+  // 获取网站统计数据
+  async getStatistics() {
+    const response = await api.get('/statistics')
+    return response.data
   }
 }
