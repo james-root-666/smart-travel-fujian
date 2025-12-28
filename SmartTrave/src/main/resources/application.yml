@@ -28,10 +28,9 @@ spring:
 server:
   port: 8080
 
-# MyBatis-Plus Configuration
+# MyBatis-Plus
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
-  type-aliases-package: com.example.smarttrave.entity
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

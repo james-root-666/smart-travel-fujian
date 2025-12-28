@@ -150,8 +150,6 @@ public class AssistantController {
             if (user == null) {
                 return ResponseEntity.status(404).body(Map.of("error", "用户不存在"));
             }
-
-            // 清除 AI 上下文记忆
             assistantService.clearMemory(user.getId());
 
             return ResponseEntity.ok(Map.of("message", "聊天记忆已清除"));

@@ -123,7 +123,6 @@ public class PlanController {
         }
     }
 
-    // 移除旧的简化方法
 
     @Data
     static class PlanRequest {

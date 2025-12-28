@@ -98,10 +98,6 @@ CREATE TABLE reviews
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
 
--- =====================================================
--- 初始数据插入
--- =====================================================
-
 -- 插入网站统计初始数据
 INSERT INTO site_statistics (id, stat_key, stat_value, description, updated_at)
 VALUES (1, 'hot_spots', 71, '热门景点数量', '2025-12-27 09:54:41'),

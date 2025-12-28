@@ -23,10 +23,8 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
 
     private final StringRedisTemplate redisTemplate;
 
-    // Key prefix for chat memory
     private static final String KEY_PREFIX = "chat:memory:";
 
-    // Default TTL for chat memory (e.g., 7 days)
     private static final long TTL_DAYS = 7;
 
     @Override
@@ -43,7 +41,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore {
                     try {
                         return ChatMessageDeserializer.messageFromJson(json);
                     } catch (Exception e) {
-                        log.error("Failed to deserialize message", e);
+                        log.error("聊天错误", e);
                         return null;
                     }
                 })
