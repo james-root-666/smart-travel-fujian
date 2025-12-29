@@ -4,6 +4,7 @@ import com.example.smarttrave.entity.Attraction;
 import com.example.smarttrave.service.AttractionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public class AttractionController {
         List<Attraction> attractions = attractionService.getAttractions(keyword);
         return ResponseEntity.ok(attractions);
     }
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<Attraction> getAttraction(@PathVariable Long id) {
         Attraction attraction = attractionService.getAttractionById(id);

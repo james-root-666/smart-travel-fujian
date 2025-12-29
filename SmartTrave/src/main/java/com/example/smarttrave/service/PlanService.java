@@ -36,12 +36,7 @@ public class PlanService {
                             "5. notes（注意事项）\n" +
                             "不需要markdown代码块格式，直接返回JSON字符串。",
                     destination, days, budgetInfo, startDate, preferencesForAI);
-
-            // 使用独立的 MemoryId (userId + "_PLANNING")，避免污染通用聊天的上下文
-            // 这样“聊天助手”不会因为看到了这里的 JSON 历史而开始总是回复 JSON
             String aiResponse = chatService.chat(userId + "_PLANNING", prompt);
-
-            // 提取JSON内容（去除markdown代码块）
             String jsonContent = aiResponse;
             if (jsonContent.contains("```json")) {
                 jsonContent = jsonContent.substring(jsonContent.indexOf("```json") + 7);
