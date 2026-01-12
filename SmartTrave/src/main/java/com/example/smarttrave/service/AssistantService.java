@@ -30,14 +30,14 @@ public class AssistantService {
                     return chunk;
                 })
                 .doOnComplete(() -> {
-                    // 在流结束时保存到数据库
+
                     ChatMessage chatMessage = new ChatMessage();
                     chatMessage.setUserId(userId);
                     chatMessage.setMessage(message);
                     chatMessage.setResponse(fullResponse.toString());
                     chatMessage.setCreatedAt(LocalDateTime.now());
 
-                    // 使用 boundedElastic 调度器执行阻塞的数据库操作
+
                     Mono.fromRunnable(() -> chatMessageMapper.insert(chatMessage))
                             .subscribeOn(Schedulers.boundedElastic())
                             .subscribe();

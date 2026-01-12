@@ -50,7 +50,7 @@ public class PlanController {
                 throw new RuntimeException("用户不存在");
             }
 
-            // 解析日期
+
             LocalDate startDate;
             try {
                 if (request.getStartDate().contains("T")) {
@@ -63,7 +63,7 @@ public class PlanController {
                 startDate = LocalDate.now().plusDays(1);
             }
 
-            // 处理偏好
+
             String preferencesJson;
             String preferencesForAI;
             if (request.getPreferences() instanceof List) {

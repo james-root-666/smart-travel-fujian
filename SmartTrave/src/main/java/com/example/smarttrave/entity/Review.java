@@ -18,11 +18,11 @@ public class Review {
     private String comment;
     private LocalDateTime createdAt;
 
-    // Transient field for user display (username)
+
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String username;
 
-    // Transient field for user avatar (optional)
+
     @com.baomidou.mybatisplus.annotation.TableField(exist = false)
     private String userAvatar;
 }

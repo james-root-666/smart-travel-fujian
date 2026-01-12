@@ -50,7 +50,8 @@
 
     <footer class="footer">
       <div class="container">
-        <p>&copy; 2024 闽韵云图. All rights reserved.</p>
+        <p>&copy; 2026 闽韵云图. All rights reserved.</p>
+        <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">闽ICP备2026000405号</p>
       </div>
     </footer>
   </div>

@@ -13,7 +13,7 @@ export default defineConfig({
           proxy.on('proxyRes', (proxyRes, req, res) => {
             proxyRes.headers['Cache-Control'] = 'no-cache, no-transform';
             proxyRes.headers['Connection'] = 'keep-alive';
-            proxyRes.headers['X-Accel-Buffering'] = 'no'; // Disable Nginx buffering if present
+            proxyRes.headers['X-Accel-Buffering'] = 'no'; 
           });
         }
       }
