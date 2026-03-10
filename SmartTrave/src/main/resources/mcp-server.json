@@ -9,7 +9,7 @@
         "@baidumap/mcp-server-baidu-map"
       ],
       "env": {
-        "BAIDU_MAP_API_KEY": "xxx"
+        "BAIDU_MAP_API_KEY": "lNy9DVNR65rRxWepGQZZz40d0FKEIHiX"
       }
     }
   }
