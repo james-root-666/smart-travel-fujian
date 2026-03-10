@@ -1,9 +1,5 @@
 package com.example.smarttrave.service;
 
-import dev.langchain4j.service.SystemMessage;
-import dev.langchain4j.service.UserMessage;
-import dev.langchain4j.service.spring.AiService;
-import dev.langchain4j.service.MemoryId;
 import reactor.core.publisher.Flux;
 
 @AiService(streamingChatModel = "openAiStreamingChatModel", chatMemoryProvider = "chatMemoryProvider")
