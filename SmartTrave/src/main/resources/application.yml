@@ -1,7 +1,7 @@
 spring:
   application:
     name: SmartTrave
-  
+
   datasource:
     url: jdbc:mysql://mysql:3306/smarttravel?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
     username: root
@@ -20,21 +20,22 @@ spring:
   # Redis Configuration
   data:
     redis:
-      host: localhost
+      host: redis
       port: 6379
       database: 0
       timeout: 3000ms
+  
   ai:
     dashscope:
       api-key: your-key
-      # 可选：指定模型
       chat:
         options:
-          model: deepseek-v3.2
+          model: qwen3.5-plus
     mcp:
       client:
         type: async
-        request-timeout: 20s
+        initialized-timeout: 120s
+        request-timeout: 120s
         toolcallback:
           enabled: true
         stdio:

@@ -7,6 +7,7 @@ import com.example.smarttrave.service.SiteStatisticsService;
 import com.example.smarttrave.util.JwtUtil;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -16,8 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.codec.ServerSentEvent;
-
+@Slf4j
 @RestController
 @RequestMapping("/api/assistant")
 @RequiredArgsConstructor
@@ -88,9 +88,9 @@ public class AssistantController {
             response.put("response", chatMessage.getResponse());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            log.error("聊天请求失败", e);
             Map<String, Object> response = new HashMap<>();
             response.put("error", e.getMessage());
-            e.printStackTrace();
             return ResponseEntity.status(500).body(response);
         }
     }
@@ -124,9 +124,9 @@ public class AssistantController {
             List<ChatMessage> history = assistantService.getChatHistory(user.getId());
             return ResponseEntity.ok(history);
         } catch (Exception e) {
+            log.error("获取聊天历史失败", e);
             Map<String, Object> response = new HashMap<>();
             response.put("error", e.getMessage());
-            e.printStackTrace();
             return ResponseEntity.status(500).body(response);
         }
     }
@@ -154,7 +154,7 @@ public class AssistantController {
 
             return ResponseEntity.ok(Map.of("message", "聊天记忆已清除"));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("清除聊天记忆失败", e);
             return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
         }
     }

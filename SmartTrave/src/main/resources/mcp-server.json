@@ -1,15 +1,13 @@
 {
   "mcpServers": {
     "baidu-map": {
-      "command": "cmd",
+      "command": "npx",
       "args": [
-        "/c",
-        "npx",
         "-y",
         "@baidumap/mcp-server-baidu-map"
       ],
       "env": {
-        "BAIDU_MAP_API_KEY": "lNy9DVNR65rRxWepGQZZz40d0FKEIHiX"
+        "BAIDU_MAP_API_KEY": "your-key"
       }
     }
   }
